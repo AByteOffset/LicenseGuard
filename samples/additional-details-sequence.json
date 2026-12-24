@@ -1,0 +1,96 @@
+{
+  "synthetic": true,
+  "alert": {
+    "id": "<synthetic-alert-001@example.com>",
+    "time": "2026-12-01T12:00:00.000Z",
+    "actor": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
+    "target": "person@example.com",
+    "correlationId": "",
+    "eventIds": [],
+    "schema": "licenseguard/mail-v1"
+  },
+  "records": [
+    {
+      "rawEventData": {
+        "id": "synthetic-sequence-2",
+        "activityDateTime": "2026-12-01T12:00:00.000Z",
+        "correlationId": "synthetic-transaction-001",
+        "activityDisplayName": "Change user license.",
+        "result": "success",
+        "initiatedBy": {
+          "user": {
+            "id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+          }
+        },
+        "targetResources": [
+          {
+            "id": "bbbbbbbb-cccc-4ddd-8eee-ffffffffffff",
+            "userPrincipalName": "person@example.com",
+            "modifiedProperties": []
+          }
+        ],
+        "additionalDetails": [
+          {
+            "key": "id",
+            "value": "synthetic-sequence-group"
+          },
+          {
+            "key": "seq",
+            "value": "2"
+          },
+          {
+            "key": "c",
+            "value": "2"
+          },
+          {
+            "key": "b",
+            "value": "[{\\\\\\\"skuId\\\\\\\":\\\\\\\"6fd2c87f-b296-42f0-b197-1e91e994b900\\\\\\\",\\\\\\\"disabledPlans\\\\\\\":[]}]\\\"}]\"}"
+          }
+        ]
+      }
+    },
+    {
+      "rawEventData": {
+        "id": "synthetic-sequence-1",
+        "activityDateTime": "2026-12-01T12:00:00.000Z",
+        "correlationId": "synthetic-transaction-001",
+        "activityDisplayName": "Change user license.",
+        "result": "success",
+        "initiatedBy": {
+          "user": {
+            "id": "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee"
+          }
+        },
+        "targetResources": [
+          {
+            "id": "bbbbbbbb-cccc-4ddd-8eee-ffffffffffff",
+            "userPrincipalName": "person@example.com",
+            "modifiedProperties": []
+          }
+        ],
+        "additionalDetails": [
+          {
+            "key": "id",
+            "value": "synthetic-sequence-group"
+          },
+          {
+            "key": "seq",
+            "value": "1"
+          },
+          {
+            "key": "c",
+            "value": "2"
+          },
+          {
+            "key": "b",
+            "value": "{\"targetUpdatedProperties\":\"[{\\\"Name\\\":\\\"AssignedLicense\\\",\\\"OldValue\\\":\\\"[]\\\",\\\"NewValue\\\":\\\""
+          }
+        ]
+      }
+    }
+  ],
+  "coverage": "bounded",
+  "expectedKinds": [
+    "License assignment"
+  ]
+}

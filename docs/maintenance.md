@@ -7,7 +7,7 @@ Bulk work can saturate this low-volume design and exhaust Defender alert limits.
 1. Open an approved change record with a UTC start/end, accountable owner, approver, affected synthetic-test plan, expected user scope, expected entitlement transitions, reconciliation source and backout plan. Store actual identities only in the approved internal system.
 2. Capture policy configuration, flow state, queue counts and a restricted workbook backup. Drain existing pending notifications. Confirm audit retention covers the window and recovery delay.
 3. Prefer leaving native Defender detection and audit collection enabled. Estimate volume and alert caps; if the policy must be disabled or scoped differently, record the explicit temporary detection gap, approval, and exact previous configuration. Never disable underlying audit collection for maintenance.
-4. Stop Monitor and wait for all active runs to finish. Record that the flow is paused; pausing does not guarantee events are queued for later replay. Set a separate approved change-management reminder for re-enable, owned by a person. LicenseGuard creates no automatic maintenance schedule.
+4. Stop Monitor and wait for all active runs to finish. Record that the flow is paused; retained native emails help reconciliation but pausing does not guarantee trigger replay. Do not rely on moving old messages into the watched folder. Set a separate approved change-management reminder for re-enable, owned by a person. LicenseGuard creates no automatic maintenance schedule.
 
 ## During the window
 

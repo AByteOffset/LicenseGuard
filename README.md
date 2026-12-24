@@ -4,15 +4,15 @@
 
 LicenseGuard compares audited entitlement snapshots, records the actor reported by the source, and produces actionable HTML security notifications. It detects assignments, removals, replacements, and disabled-service-plan changes when sufficient audit evidence is available. It never changes licenses.
 
-> **Private, unlicensed preparation release — 0.1.0.** Publication rights have not been confirmed. Do not publish this repository, enable public Pages, or add an open-source license yet. `private: true` prevents accidental npm publication; it does not control GitHub visibility.
+> **Private, unlicensed preparation release — 0.2.0.** Publication rights have not been confirmed. Do not publish this repository, enable public Pages, or add an open-source license yet. `private: true` prevents accidental npm publication; it does not control GitHub visibility.
 
 ## What is ready, and what needs validation
 
 The processing core, generated paste-ready script, synthetic examples, workbook template, local regression suite, and deployment documentation are included. Local tests use a workbook API double, not Microsoft 365 services. No real tenant has been connected or changed, and the GitHub workflow has not run on a hosted repository.
 
-**Deployment requires a tenant-specific evidence binding.** The standard Defender connector retrieves activities by the performing user's Entra ID. Its activity item schema and the roles of entities in an alert are not sufficiently specified to promise universal actor/target extraction. The guide includes a conservative alert-review baseline, a tested-format enrichment workflow, and the verification steps to enable automatic enrichment. Missing evidence always stays visible. See [deployment](docs/deployment.md) and [input contracts](docs/input-contract.md).
+**The primary deployment is automated native-email monitoring.** A Defender policy for `Change user license.` sends native alerts to an automation mailbox. Outlook **When a new email arrives (V3)** extracts the affected UPN, activity timestamp and actor Entra object ID. After an ingestion delay, the standard Defender connector retrieves activities; matching successful records and the workbook SKU catalog reach the Office Script. Confirmed deltas generate HTML mail; unresolved evidence generates review-required mail. Manual enrichment is recovery only. See [deployment](docs/deployment.md), the [architecture review](docs/architecture-review.md), and the [schema compatibility checklist](docs/compatibility-checklist.md) for tenant-validation assumptions.
 
-This is a low-volume detective control, not a complete license inventory, transaction log, or exactly-once delivery system. The no-premium route has retrieval limits and may require manual audit enrichment. There is no additional Azure resource, dedicated server, database, or runtime package dependency.
+This is a low-volume detective control, not a complete license inventory, transaction log, or exactly-once delivery system. The no-premium route has retrieval limits; manual audit enrichment is available when automated evidence resolution fails. There is no additional Azure resource, dedicated server, database, or runtime package dependency.
 
 ## Architecture
 
@@ -20,17 +20,18 @@ This is a low-volume detective control, not a complete license inventory, transa
 flowchart LR
     A[Microsoft 365 entitlement change] --> B[Underlying audit records]
     B --> C[Defender activity policy]
-    C --> D[Power Automate alert trigger]
-    D --> E{Verified actor and evidence binding?}
-    E -->|Yes| F[Standard connector activity retrieval]
-    E -->|No| G[Manual-review notification]
-    F --> H[Normalize and correlate multiple records]
-    I[Authorized manual audit export] --> H
-    H --> J[Office Script processor]
+    C --> D[Native alert email to automation mailbox]
+    D --> E[Outlook new email V3: extract UPN, time, actor ID]
+    E --> F[Ingestion delay and standard activity retrieval]
+    F --> H[Correlate successful audit candidates]
+    H --> J[Office Script: reconstruct fragments and compare states]
+    I[Manual export: recovery only] -.-> J
     K[Excel SKU catalog] --> J
     J --> L[Excel pending history]
     L --> M[Outlook HTML notification]
     M -->|Action succeeds| N[Office Script acknowledgement]
+    E -->|Extraction failure| G[Review-required notification]
+    J -->|Unresolved evidence| G
 ```
 
 ## Capabilities
@@ -40,7 +41,8 @@ flowchart LR
 | Change classification | Set differences between explicit old/new SKU snapshots; plan differences within retained SKUs |
 | Actor attribution | Uses the audit actor; preserves application identities and unknown actors |
 | Correlation | Explicit record IDs or audit correlation ID first; actor + target + ±10 minutes only as labeled heuristic |
-| Fragment handling | Combines compatible snapshots within a transaction/actor/target; conflicts require review |
+| Fragment handling | Reassembles complete additionalDetails sequences and compatible snapshots; conflicts/missing parts require review |
+| LicenseAssignmentDetail | Supplements plan lists; partial detail alone never establishes complete SKU membership |
 | Duplicate suppression | Canonical transaction/event + actor + target + delta; independent of Defender alert grouping keys |
 | Delivery recovery | Persist pending, send, acknowledge; replay pending after failure |
 | Resource bounds | 100 input records, 250,000 input characters, 100 pending / 1,000 history rows, 750,000 serialized history characters |

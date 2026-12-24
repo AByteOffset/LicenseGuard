@@ -3,14 +3,20 @@
 ```mermaid
 sequenceDiagram
     participant D as Defender
+    participant A as Automation mailbox
     participant F as Serialized Power Automate flow
     participant S as Office Script
     participant X as Excel History
     participant M as Outlook
-    D->>F: Alert
-    F->>D: Bounded repeated activity retrieval if binding verified
-    F->>S: process(alert, records, finalAttempt)
-    S->>S: Parse, correlate, classify, escape HTML
+    D->>A: Native Change user license alert email
+    A->>F: When a new email arrives V3
+    F->>F: Extract affected UPN, activity time, actor object ID
+    F->>F: Wait for audit ingestion
+    F->>D: Standard connector activity retrieval by actor ID
+    F->>F: Match successful audit candidates
+    F->>S: process(alert, matching records, finalAttempt)
+    S->>X: Read SKU catalog
+    S->>S: Reconstruct fragments, correlate, classify, escape HTML
     S->>X: Save new pending notifications
     S-->>F: Pending notification list
     loop Sequential notifications
@@ -37,6 +43,8 @@ No database transaction spans Outlook and Excel. A send accepted by Outlook foll
 
 The key consists of event transaction identity (audit correlation ID, otherwise record ID), actor, target, and canonical old/new entitlement snapshots. It deliberately excludes the Defender alert ID, product display labels, and alert grouping key. Independent subsequent transactions with identical entitlement changes are retained. A provider that reuses correlation IDs for distinct identical changes needs a normalization binding that supplies distinct transaction identities, or leaves correlation empty and uses stable record IDs. Never invent an identity from only target and current license state.
 
-Fragments are snapshots, not arbitrary string pieces. Compatible before-only and after-only records can join only with the same transaction, actor and target. Distinct snapshot values in one group are not flattened into a synthetic transition. They produce review instead. Correlation keys must be validated for uniqueness and meaning at deployment.
+Two fragment forms are supported. Compatible before-only and after-only snapshots join within one transaction/actor/target. Sequenced additionalDetails payloads join only with matching fragment group, transaction, actor, target and operation, complete 1-based part count and consistent duplicate bytes. Literal pieces are concatenated in order before parsing targetUpdatedProperties. Conflicting or missing pieces produce review. A separate merged LicenseAssignmentDetail event is not automatically joined across correlation IDs. See the [compatibility checklist](compatibility-checklist.md).
+
+The primary workflow is automated from the native alert mailbox. A single ingestion delay and actor-scoped connector query keep the flow small. The workbook provides the catalog, avoiding a duplicate connector read. Manual audit export is recovery only. Native-email extraction errors also send review-required notifications, outside the script when no valid envelope can be formed.
 
 The workbook is a bounded operational queue and duplicate cache, not the authoritative audit archive. Retention expiry, restoring backups, deliberate deletion of sent rows, or catalog reprocessing can change replay behavior. Use one workbook per tenant; never mix tenants into one correlation namespace.

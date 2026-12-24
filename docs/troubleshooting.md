@@ -7,11 +7,13 @@ Record the flow run ID, Defender alert ID, UTC interval, script version, and fai
 | Symptom | Likely cause | Action |
 | --- | --- | --- |
 | No Defender alert | Policy not active, capped/disabled, missing app telemetry, unobserved operation | Inspect activity log and native policy health; reconcile source audits |
-| Trigger never runs | Policy association/trigger condition/connection wrong | Check exact policy ID privately, flow enabled state, and connection |
-| Only review notices | Baseline has no evidence binding, unsupported audit shape, incomplete retrieval | Follow deployment section 3; supply a scoped manual export |
+| Trigger never runs | Native mail missing, sender/subject/folder filter mismatch, mailbox connection wrong | Check native email delivery and V3 trigger settings; do not use the direct Defender integration |
+| Only review notices | Native field extraction failed, unsupported audit shape, incomplete retrieval | Check exact field markers and connector paths first; resubmit after correction/ingestion; manual export is recovery only |
 | No correlated records | Actor/target representation mismatch, missing link, delay or time outside window | Compare GUID vs UPN and source event UTC; never broaden to time-only matching |
 | Ambiguous/conflicting fragments | Several transactions or incompatible snapshots | Investigate independently; provide exact record links and distinct verified transaction identities |
 | Service-plan coverage incomplete | Disabled-plan lists absent or unsupported provisioning data | Retrieve the source details; do not substitute empty arrays |
+| Missing/conflicting sequence part | additionalDetails id/seq/b/c group incomplete or inconsistent | Requery after ingestion; pass all parts in one batch, never concatenate different groups |
+| LicenseAssignmentDetail-only review | Detail may describe partial SKU membership | Use AssignedLicense evidence for membership; do not infer removal from an omitted detail SKU |
 | Unknown SKU | Catalog missing/duplicated GUID | Resolve from Microsoft reference and update Catalog after pausing writers |
 | Input exceeds budget | Large/bulk query or union of unrelated activity pages | Export a scoped set; split at transaction boundaries and reconcile every batch |
 | Run script 429/timeout | Burst/day quota, locks, payload, high volume | Stop retries, inspect possible partial writes; space calls and reduce data |
@@ -19,7 +21,7 @@ Record the flow run ID, Defender alert ID, UTC interval, script version, and fai
 | Capacity/payload budget reached | Undelivered queue or too much retained sent mail | Follow capacity recovery below; never silently delete pending rows |
 | Send succeeded, ack failed | Excel/flow failure after Outlook accepted the message | Reconcile possible delivery before drain; replay can duplicate mail |
 | Flow succeeds but no received email | Quarantine, delivery rules, mailbox failure | Check message trace/quarantine through authorized mail operations; send success is not receipt |
-| JSON/editor error | Unsupported source format or Office Scripts host restriction | Keep baseline review active; reproduce with synthetic data and update parser/tests |
+| JSON/editor error | Unsupported source format or Office Scripts host restriction | Route the failure to review; reproduce with synthetic data and update parser/tests before accepting automatic monitoring |
 | Duplicate mail | Send timeout/replay, history expiry/reset, several workbook writers, unstable source identity | Fix root cause and reconcile; do not deduplicate merely by user/SKU state |
 
 ## Recover pending notifications

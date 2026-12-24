@@ -4,7 +4,7 @@ Reviewed **2026-12-24**, before implementation. These are documentation findings
 
 | Area | Verified finding and design consequence | Primary source |
 | --- | --- | --- |
-| Activity policy | A single-activity policy can emit alerts to Power Automate. Policy alert limits and delayed activation affect visibility. | [Activity policies](https://learn.microsoft.com/en-us/defender-cloud-apps/user-activity-policies) |
+| Activity policy | A single-activity policy can send native email alerts. The primary LicenseGuard flow consumes these in a mailbox; policy limits and activation delays affect visibility. | [Activity policies](https://learn.microsoft.com/en-us/defender-cloud-apps/user-activity-policies) |
 | License audit | License-change events may require a related user-update record for the delta. Query both and preserve multiple records. | [Audit activities](https://learn.microsoft.com/en-us/purview/audit-log-activities) |
 | UAL schema | Administrative records can contain modified-property old/new values. Treat absent values as unknown. | [Management Activity API schema](https://learn.microsoft.com/en-us/office/office-365-management-api/office-365-management-activity-api-schema) |
 | Graph schema | Directory audits distinguish initiator, targets, result, time and correlation. An initiating app is not necessarily a human administrator. | [directoryAudit](https://learn.microsoft.com/en-us/graph/api/resources/directoryaudit?view=graph-rest-1.0) |
@@ -24,4 +24,8 @@ References: [API authentication](https://learn.microsoft.com/en-us/defender-clou
 
 ## Design choices, not Microsoft guarantees
 
-The ±10-minute correlation window, three retrieval attempts, seven-day history, record/character budgets, and explicit-normalization contract are LicenseGuard choices. They are conservative defaults for low-volume monitoring. Microsoft does not guarantee that each license operation produces complete snapshots, that correlation IDs join every fragment, or that all Defender account entities describe the actor. The acceptance tests are mandatory for the chosen tenant binding.
+The ±10-minute correlation window, single five-minute ingestion delay, seven-day history, record/character budgets and explicit normalization contract are LicenseGuard choices. Microsoft does not guarantee complete snapshots, a fixed ingestion interval or universal native email labels. The acceptance checklist is required for your actual mailbox/audit binding.
+
+## Mailbox architecture review
+
+The primary route now uses [Outlook's V3 email trigger](https://learn.microsoft.com/en-us/power-automate/email-triggers). The optional [standard Content Conversion action](https://learn.microsoft.com/en-us/connectors/conversionservice/) is Preview and can change line wrapping/link presentation, so extraction markers must be tested against the converted native body. The requester's architecture is retained; no new tenant access was used to certify its specific fields. See [compatibility](compatibility-checklist.md) for AssignedLicense, LicenseAssignmentDetail and additionalDetails sequence assumptions.

@@ -33,3 +33,17 @@ write('samples/graph.json', { synthetic: true, alert, records: [{ id: record.id,
 write('samples/defender-alert.json', { ProviderAlertId: alert.id, ProviderPolicyId: 'synthetic-policy-001', StartTimeUtc: alert.time, TimeGenerated: alert.time, CompromisedEntity: 'person@example.com', CorrelationKey: 'synthetic-alert-group-not-an-audit-transaction', Entities: [] });
 write('catalog/sku-catalog.csv', 'SkuId,ProductName,PartNumber,Source,VerifiedUtc\n' + catalog.map(c => [c.skuId, c.name, c.partNumber, 'https://learn.microsoft.com/en-us/entra/identity/users/licensing-service-plan-reference', '2026-12-24'].join(',')).join('\n') + '\n');
 console.log('Generated synthetic samples, catalog CSV and HTML examples');
+const mailAlert = { ...alert, schema: 'licenseguard/mail-v1', id: '<synthetic-alert-001@example.com>', actor: 'aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee', correlationId: '' };
+const graphEvent = (properties, id = 'synthetic-graph-001') => ({ id, activityDateTime: alert.time, correlationId: alert.correlationId, activityDisplayName: 'Change user license.', result: 'success', initiatedBy: { user: { id: mailAlert.actor } }, targetResources: [{ id: 'bbbbbbbb-cccc-4ddd-8eee-ffffffffffff', userPrincipalName: mailAlert.target, modifiedProperties: properties }] });
+const assignedProperty = { displayName: 'AssignedLicense', oldValue: '[]', newValue: JSON.stringify([license()]) };
+write('samples/mailbox-assignment.json', { synthetic: true, alert: mailAlert, records: [{ rawEventData: graphEvent([assignedProperty]) }], coverage: 'bounded', expectedKinds: ['License assignment'] });
+const detailProperties = [
+ { displayName: 'AssignedLicense', oldValue: JSON.stringify([{ skuId: sku }]), newValue: JSON.stringify([{ skuId: sku }]) },
+ { displayName: 'LicenseAssignmentDetail', oldValue: JSON.stringify([license()]), newValue: JSON.stringify([license(sku, ['11111111-2222-4333-8444-555555555555'])]) }
+];
+write('samples/license-assignment-detail.json', { synthetic: true, alert: mailAlert, records: [{ rawEventData: graphEvent(detailProperties) }], coverage: 'bounded', expectedKinds: ['Service-plan modification'] });
+const sequenceText = JSON.stringify({ targetUpdatedProperties: JSON.stringify([{ Name: 'AssignedLicense', OldValue: '[]', NewValue: JSON.stringify([license()]) }]) });
+const midpoint = Math.ceil(sequenceText.length / 2);
+const sequenceRecords = [sequenceText.slice(0, midpoint), sequenceText.slice(midpoint)].map((body, i) => ({ rawEventData: { ...graphEvent([], 'synthetic-sequence-' + (i + 1)), additionalDetails: [{ key: 'id', value: 'synthetic-sequence-group' }, { key: 'seq', value: String(i + 1) }, { key: 'c', value: '2' }, { key: 'b', value: body }] } }));
+write('samples/additional-details-sequence.json', { synthetic: true, alert: mailAlert, records: sequenceRecords.reverse(), coverage: 'bounded', expectedKinds: ['License assignment'] });
+write('samples/native-alert-email.txt', 'SYNTHETIC MAPPING FIXTURE — labels must be matched to your actual Defender email.\nPolicy: LicenseGuard - Individual license changes\nActivity: Change user license.\nAffected user UPN: person@example.com\nActivity time (UTC): 2026-12-01T12:00:00.000Z\nActor object ID: aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee\n');
