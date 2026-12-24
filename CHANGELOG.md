@@ -2,6 +2,8 @@
 
 ## Unreleased — documentation and notification presentation
 
+- Reorganized the original deployment into an 18-step beginner tutorial with exact action and field names, expression-entry instructions, an action-level flow diagram, checkpoints, styled-email setup and tenant validation. Expanded the Defender policy guide and simplified Quick Start; no runtime or architecture changes.
+
 - Added a quick-start guide with connection prerequisites and step-by-step deployment links.
 - Restored the genericized final styled notification layout, with a paste-ready Power Automate Body expression, static HTML preview and illustrative dark-mode image. The original Office Script and processing behavior are unchanged.
 

@@ -34,7 +34,7 @@ The final email uses the original tested layout with generic LicenseGuard brandi
 
 ## Deploy
 
-Start with the [Quick Start Guide](docs/QUICK_START.md) for prerequisites, connector configuration and a sequenced deployment checklist.
+**New to Power Automate?** Start with the [Quick Start Guide](docs/QUICK_START.md) for prerequisites and files, then follow the [18-step deployment tutorial](docs/deployment.md). It shows every action in order, the exact fields and expressions to paste, the final email, and checkpoints for verifying the flow.
 
 1. Review [security](SECURITY.md), [limitations](docs/limitations.md) and the [audit input contract](docs/input-contract.md).
 2. Configure the [Defender activity policy](docs/defender-policy.md) and an automation mailbox receiving native alerts.
