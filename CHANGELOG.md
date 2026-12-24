@@ -2,11 +2,12 @@
 
 ## 0.3.0 — private refactoring draft
 
+- Completed the deployment guide from the original flow's recorded trigger, extraction, activity retrieval, filter, script and condition configuration. Labeled the activity-time expression as reconstructed and added synthetic native-email regression cases.
 - Restored the operator-supplied production Office Script unchanged as the sole processor, with its original three-parameter interface and `rawDataJson` input.
 - Replaced the prior populated workbook with a dedicated blank template; the script creates `RecentAlerts` and maintains a 500-row duplicate history.
 - Removed the v0.2.0 processor, acknowledgement queue, generated script build and related deployment artifacts from this branch.
 - Added synthetic regression coverage for original assignments, removals, replacements, disabled plans, duplicate suppression, fragments, malformed evidence and workbook history.
-- Rewrote deployment, security, recovery and maintenance documentation around the original native-email flow; missing original Power Automate expressions are called out for verification.
+- Rewrote deployment, security, recovery and maintenance documentation around the original native-email flow; tenant-dependent bindings and unsupplied run-after settings remain validation items.
 - Kept the repository private and unlicensed. The v0.2.0 implementation remains recoverable on `main`.
 
 ## 0.2.0 — 2026-12-24

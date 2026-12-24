@@ -8,7 +8,7 @@ GitHub Actions for the prior v0.2.0 repository commit `345a63c` [completed succe
 
 ## Locally tested on this branch
 
-`npm run check` tests the copied script through a workbook double and checks its TypeScript 4.0.3 syntax. The tests cover assignment, removal, replacement, disabled-plan modification, `LicenseAssignmentDetail` object/text forms, HTML escaping, unchanged and duplicate suppression, later independent changes, cross-representation suppression, sequence reconstruction, incomplete/ambiguous/malformed evidence, reservation timing and the 500-row cap. The source hash test guards against accidental edits to the supplied implementation. `python3 tools/verify_workbook.py` checks that the committed workbook has one blank sheet and no tables, formulas, macros or external links. These checks are synthetic, not an Office Scripts host or Power Automate run.
+`npm run check` tests the copied script through a workbook double and checks its TypeScript 4.0.3 syntax. The tests cover assignment, removal, replacement, disabled-plan modification, `LicenseAssignmentDetail` object/text forms, HTML escaping, unchanged and duplicate suppression, later independent changes, cross-representation suppression, sequence reconstruction, incomplete/ambiguous/malformed evidence, reservation timing and the 500-row cap. The source hash test guards against accidental edits to the supplied implementation. Additional local tests check the recorded flow expressions and simulate the reconstructed timestamp expression against synthetic native-email examples, including CRLF and wrapped UTC. `python3 tools/verify_workbook.py` checks that the committed workbook has one blank sheet and no tables, formulas, macros or external links. These checks are synthetic simulations, not an Office Scripts host or Power Automate run.
 
 ## Tenant acceptance before deployment
 
@@ -16,10 +16,10 @@ Record restricted evidence for each case: run ID, alert/audit IDs, UTC time, obs
 
 | Case | Required observed result |
 | --- | --- |
-| Native alert | `Change user license.` policy sends to the automation mailbox; V3 fires once per received test mail |
+| Native alert | `Change user license.` policy sends to the automation mailbox; V3 fires once per received test mail with the recorded sender and subject; split-on and serial settings work as expected |
 | Field mapping | Affected UPN, performing actor object ID and activity timestamp are independently confirmed in the source; profile step does not swap actor and target |
 | Standard activity action | Connection works under least privilege; returned `rawDataJson` matches the original script contract |
-| Filter and Match Count | Matching successful records retain every fragment; unrelated, failed and out-of-window records are excluded; zero matches reach review |
+| Filter and Match Count | Matching successful records retain every fragment; unrelated, failed and different-time records are excluded; count is diagnostic only; zero matches reach review |
 | Workbook | Original script saves/runs in Excel for the web, creates `RecentAlerts`, writes five values and caps at 500 rows |
 | Assignment and removal | Business Premium and another approved SKU report correct direction and actor |
 | Replacement and plan change | Correct before/after SKU and disabled-plan differences; verify partial `LicenseAssignmentDetail` semantics |
@@ -29,4 +29,4 @@ Record restricted evidence for each case: run ID, alert/audit IDs, UTC time, obs
 | Bulk and retention | Planned maintenance, alert limits and 500-row rollover are understood |
 | Security | Recipient, workbook and flow permissions, connector credentials, anti-spoofing and mail/audit retention are approved |
 
-The original verified Power Automate expressions for most mapping/filter/condition steps were not supplied. [Deployment](deployment.md) marks those gaps. Do not claim a complete copy-and-paste tenant flow until they are filled with the existing tested values and this matrix passes.
+The [deployment guide](deployment.md) now contains the configuration and expressions recorded from the original flow. The `Alert_Activity_Time` expression is reconstructed, and exact run-after settings were not supplied. All tenant-dependent fields, especially the native email markers, actor identity, `rawDataJson` shape and timestamp match, require live validation. Local tests do not establish complete license audit coverage or exactly-once delivery.

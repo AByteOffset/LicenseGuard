@@ -6,7 +6,7 @@ LicenseGuard is a detective identity security and license governance control for
 
 The operator reports that the original automation has detected individual Microsoft 365 Business Premium assignments and removals, Teams Premium assignments, and suppressed duplicate notices in production. Those are prior observations, not results reproduced by this repository. Local tests use only synthetic records and a workbook double; replacements, disabled-plan changes, fragment failures and other edge cases still need acceptance in a Microsoft 365 tenant. [Tenant validation](docs/validation.md) states the boundary.
 
-The existing repository's [GitHub Actions run for v0.2.0](https://github.com/AByteOffset/LicenseGuard/actions/runs/51676677259) completed successfully. That run does **not** validate this refactoring branch; check its own CI result before merge. The project remains private.
+The prior v0.2.0 and this private refactoring branch have passed separate GitHub Actions runs. CI tests synthetic behavior only; check the latest run for this branch before merge. The project remains private.
 
 ```mermaid
 flowchart LR
@@ -29,7 +29,7 @@ Use a dedicated [blank workbook](workbook/LicenseGuard.xlsx); the script creates
 1. Review [security](SECURITY.md), [limitations](docs/limitations.md) and the [audit input contract](docs/input-contract.md).
 2. Configure the [Defender activity policy](docs/defender-policy.md) and an automation mailbox receiving native alerts.
 3. Upload [LicenseGuard.xlsx](workbook/LicenseGuard.xlsx) to a restricted OneDrive for Business or SharePoint location. Paste the complete [Office Script](office-scripts/LicenseGuard.ts) into Excel for the web → **Automate → New Script**.
-4. Use the [Power Automate deployment guide](docs/deployment.md). The supplied original source contains two verified Run script expressions. The original expressions for email/profile extraction, audit filtering and result checks were not included; those slots are explicitly marked for the operator's verified values. Do not treat the guide as a fully copy-and-paste flow until those are supplied and tested.
+4. Follow the [Power Automate deployment guide](docs/deployment.md), which distinguishes configuration recorded from the original working flow from the reconstructed activity-time expression. Validate native email formatting, connector bindings, audit schema and failure handling in your tenant before production use.
 5. Paste the [SKU catalog](catalog/sku-catalog.json) into the `SKU_Catalog` Compose action, then run [synthetic samples](samples/README.md) on a disposable workbook and complete [tenant acceptance](docs/validation.md).
 
 The catalog is a small, maintained product map, not a tenant inventory. Unknown SKU GUIDs remain visible. [HTML examples](templates/README.md) are exact sample output from the original processor.
