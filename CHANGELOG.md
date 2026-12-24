@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased — documentation and notification presentation
+
+- Added a quick-start guide with connection prerequisites and step-by-step deployment links.
+- Restored the genericized final styled notification layout, with a paste-ready Power Automate Body expression, static HTML preview and illustrative dark-mode image. The original Office Script and processing behavior are unchanged.
+
 ## 0.3.0 — community preview (2026-12-24)
 
 - Added the MIT License, public-facing README and contribution guidance; runtime processor unchanged.

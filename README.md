@@ -26,7 +26,15 @@ flowchart LR
 
 Use a dedicated [blank workbook](workbook/LicenseGuard.xlsx); the script creates `RecentAlerts` automatically and retains at most 500 history rows. It reserves a duplicate key **before** email delivery. If sending fails, recover the saved HTML from that run or deliberately remove its matching history row before resubmitting. There is no acknowledgement queue or exactly-once delivery promise. Source auditing, Defender policy limits, ingestion delays and incomplete license details can leave coverage gaps.
 
+## Example notification
+
+![Illustrative dark-mode preview of a confirmed Microsoft 365 license removal using synthetic identities](templates/confirmed-notification-preview.png)
+
+The final email uses the original tested layout with generic LicenseGuard branding. The illustration is reconstructed from that layout, not a live Outlook screenshot. The [ready-to-paste Power Automate expression](templates/confirmed-notification-expression.txt) wraps the unchanged Office Script result; the [HTML template](templates/confirmed-notification.html) is also available. Actual Outlook rendering varies by client and theme.
+
 ## Deploy
+
+Start with the [Quick Start Guide](docs/QUICK_START.md) for prerequisites, connector configuration and a sequenced deployment checklist.
 
 1. Review [security](SECURITY.md), [limitations](docs/limitations.md) and the [audit input contract](docs/input-contract.md).
 2. Configure the [Defender activity policy](docs/defender-policy.md) and an automation mailbox receiving native alerts.
