@@ -2,6 +2,8 @@
 
 ## Unreleased — documentation and notification presentation
 
+- Added hands-on troubleshooting, bulk maintenance, workbook-history reference, copy-paste synthetic test walkthrough, architecture and security checklists, and a clearer documentation index. Documented the expanded 620-product catalog and corrected one invisible trailing whitespace character in a Teams Shared Devices for Faculty GUID using Microsoft's product reference; no product entries removed or processor logic changed.
+
 - Reorganized the original deployment into an 18-step beginner tutorial with exact action and field names, expression-entry instructions, an action-level flow diagram, checkpoints, styled-email setup and tenant validation. Expanded the Defender policy guide and simplified Quick Start; no runtime or architecture changes.
 
 - Added a quick-start guide with connection prerequisites and step-by-step deployment links.

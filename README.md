@@ -42,7 +42,24 @@ The final email uses the original tested layout with generic LicenseGuard brandi
 4. Follow the [Power Automate deployment guide](docs/deployment.md), which distinguishes configuration recorded from the original working flow from the reconstructed activity-time expression. Validate native email formatting, connector bindings, audit schema and failure handling in your tenant before production use.
 5. Paste the [SKU catalog](catalog/sku-catalog.json) into the `SKU_Catalog` Compose action, then run [synthetic samples](samples/README.md) on a disposable workbook and complete [tenant acceptance](docs/validation.md).
 
-The catalog is a small, maintained product map, not a tenant inventory. Unknown SKU GUIDs remain visible. [HTML examples](templates/README.md) are exact sample output from the original processor.
+The catalog is a maintained product map with 620 entries, not a tenant inventory. Unknown SKU GUIDs remain visible. [Inner HTML examples](templates/README.md) show exact synthetic output from the original processor.
+
+## Documentation and operations
+
+| I want to… | Start here |
+| --- | --- |
+| Understand the architecture | [How LicenseGuard works](docs/architecture.md) |
+| Set up from scratch | [Quick Start](docs/QUICK_START.md) and [18-step deployment](docs/deployment.md) |
+| Test without changing real licenses | [Synthetic test walkthrough](samples/README.md) |
+| Understand the final email | [Notification templates](templates/README.md) |
+| Add a new license product name | [SKU catalog maintenance](catalog/README.md) |
+| Understand the Excel history | [Workbook setup and columns](workbook/README.md) |
+| Investigate missing or duplicate messages | [Troubleshooting and recovery](docs/troubleshooting.md) |
+| Plan a bulk licensing change | [Pause and resume checklist](docs/maintenance.md) |
+| Verify readiness for deployment | [Tenant acceptance](docs/validation.md) |
+| Review security and limitations | [Security](SECURITY.md) and [limitations](docs/limitations.md) |
+
+**Common questions:** Multiple flow runs for one change can be normal; duplicates and unchanged records should produce no confirmed email. The catalog includes common Microsoft 365 products; an unknown GUID still remains visible. Planned bulk changes require manual maintenance. This is a detective control, not a preventive licensing policy.
 
 ## Local checks
 

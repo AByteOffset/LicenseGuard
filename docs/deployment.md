@@ -2,7 +2,7 @@
 
 Build the original license-monitoring automation from scratch, even if this is your first Power Automate cloud flow. No flow ZIP to import, custom server, Azure hosting or premium HTTP action is required by this design.
 
-**Before you start:** review the [prerequisites](QUICK_START.md#prerequisites). You need Defender for Cloud Apps, an automation mailbox, Power Automate, and Excel for the web with Office Scripts. Use your own authorized accounts and an approved test user. All example addresses below are fictional.
+**Before you start:** review the [prerequisites](QUICK_START.md#prerequisites). You need Defender for Cloud Apps, an automation mailbox, Power Automate, and Excel for the web with Office Scripts. Use your own authorized accounts and an approved test user. Build and test in an isolated mailbox or approved non-production scope before allowing live operational alerts. All example addresses below are fictional.
 
 This tutorial preserves the recorded working flow and its unchanged Office Script. The timestamp extraction is **reconstructed, not recorded**, and the review branch's exact original run-after settings were not supplied. Validate both, along with the native alert and audit mappings, before relying on the solution.
 
@@ -82,7 +82,7 @@ Leave unrelated filters unset. Use the V3 user-mailbox trigger, not the shared-m
 | Degree of parallelism | 1 |
 | Maximum waiting runs | 10 |
 
-Serial execution is essential for safely sharing the workbook's duplicate history. A waiting-run limit is not a bulk-processing mechanism. Save the flow configuration when prompted.
+Serial execution is essential for safely sharing the workbook's duplicate history. A waiting-run limit is not a bulk-processing mechanism. Save the flow configuration when prompted, but keep operational alert routing isolated until all actions are configured and tested.
 
 ### How to add actions and paste expressions
 
