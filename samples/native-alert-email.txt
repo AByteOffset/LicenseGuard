@@ -1,6 +1,0 @@
-SYNTHETIC MAPPING FIXTURE — labels must be matched to your actual Defender email.
-Policy: LicenseGuard - Individual license changes
-Activity: Change user license.
-Affected user UPN: person@example.com
-Activity time (UTC): 2026-12-01T12:00:00.000Z
-Actor object ID: aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee

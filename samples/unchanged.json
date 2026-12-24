@@ -1,0 +1,33 @@
+{
+  "synthetic": true,
+  "matched": [
+    {
+      "rawDataJson": {
+        "ObjectId": "person@example.com",
+        "UserId": "admin@example.com",
+        "Operation": "Change user license.",
+        "ResultStatus": "Success",
+        "CreationTime": "2026-12-01T12:00:00Z",
+        "Id": "synthetic-audit-001",
+        "InterSystemsId": "synthetic-correlation-001",
+        "ModifiedProperties": [
+          {
+            "Name": "AssignedLicense",
+            "OldValue": "[{\"SkuId\":\"cbdc14ab-d96c-4c30-b9f4-6ada7cdc1d46\",\"DisabledPlans\":[]}]",
+            "NewValue": "[{\"SkuId\":\"cbdc14ab-d96c-4c30-b9f4-6ada7cdc1d46\",\"DisabledPlans\":[]}]"
+          }
+        ],
+        "ExtendedProperties": []
+      }
+    }
+  ],
+  "expected": "Empty string",
+  "catalog": {
+    "6fd2c87f-b296-42f0-b197-1e91e994b900": "Office 365 E3",
+    "c7df2760-2c81-4ef7-b578-5b5392b571df": "Office 365 E5",
+    "05e9a617-0261-4cee-bb44-138d3ef5d965": "Microsoft 365 E3",
+    "06ebc4ee-1bb5-47dd-8120-11324bc54e06": "Microsoft 365 E5",
+    "cbdc14ab-d96c-4c30-b9f4-6ada7cdc1d46": "Microsoft 365 Business Premium",
+    "6432c818-bcef-43b6-9290-aec052964950": "Microsoft Teams Premium"
+  }
+}

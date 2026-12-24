@@ -1,9 +1,0 @@
-{
-  "ProviderAlertId": "synthetic-alert-001",
-  "ProviderPolicyId": "synthetic-policy-001",
-  "StartTimeUtc": "2026-12-01T12:00:00.000Z",
-  "TimeGenerated": "2026-12-01T12:00:00.000Z",
-  "CompromisedEntity": "person@example.com",
-  "CorrelationKey": "synthetic-alert-group-not-an-audit-transaction",
-  "Entities": []
-}

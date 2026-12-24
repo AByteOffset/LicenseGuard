@@ -1,0 +1,10 @@
+{
+  "synthetic": true,
+  "rawBody": "<p>Change user license: for user person@example.com App: Microsoft 365</p><p>Activity time: Wed, 23 Dec 2026 19:52:37 UTC</p><p>Alert ID: synthetic-alert-001</p><a href=\"https://example.invalid/?id%3a11111111-2222-4333-8444-555555555555%2csaas\">activity</a>",
+  "convertedText": "Change user license: for user person@example.com\r\nApp: Microsoft 365\r\nActivity time:\r\nWed, 23 Dec 2026 19:52:37 UTC\r\nAlert ID: synthetic-alert-001",
+  "expected": {
+    "upn": "person@example.com",
+    "actorObjectId": "11111111-2222-4333-8444-555555555555",
+    "activityTime": "Wed, 23 Dec 2026 19:52:37 UTC"
+  }
+}
