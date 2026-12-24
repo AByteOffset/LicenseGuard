@@ -1,0 +1,41 @@
+{
+  "synthetic": true,
+  "alert": {
+    "id": "synthetic-alert-001",
+    "time": "2026-12-01T12:00:00.000Z",
+    "actor": "admin@example.com",
+    "target": "person@example.com",
+    "correlationId": "synthetic-transaction-001",
+    "eventIds": []
+  },
+  "records": [
+    {
+      "schema": "licenseguard/v1",
+      "id": "synthetic-audit-001",
+      "correlationId": "synthetic-transaction-001",
+      "time": "2026-12-01T12:00:00.000Z",
+      "actor": "admin@example.com",
+      "target": "person@example.com",
+      "operation": "Change user license.",
+      "result": "success",
+      "before": [
+        {
+          "skuId": "6fd2c87f-b296-42f0-b197-1e91e994b900",
+          "disabledPlans": []
+        }
+      ],
+      "after": [
+        {
+          "skuId": "6fd2c87f-b296-42f0-b197-1e91e994b900",
+          "disabledPlans": [
+            "11111111-2222-4333-8444-555555555555"
+          ]
+        }
+      ]
+    }
+  ],
+  "coverage": "complete",
+  "expectedKinds": [
+    "Service-plan modification"
+  ]
+}

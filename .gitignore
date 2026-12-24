@@ -1,0 +1,14 @@
+node_modules/
+coverage/
+work/
+*.log
+.env
+.env.*
+!.env.example
+*.secret
+*.pem
+*.pfx
+tenant-data/
+~$*
+.DS_Store
+*.inspect.ndjson

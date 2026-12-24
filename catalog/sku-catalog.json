@@ -1,0 +1,7 @@
+[
+  {"skuId":"6fd2c87f-b296-42f0-b197-1e91e994b900","name":"Office 365 E3","partNumber":"ENTERPRISEPACK"},
+  {"skuId":"c7df2760-2c81-4ef7-b578-5b5392b571df","name":"Office 365 E5","partNumber":"ENTERPRISEPREMIUM"},
+  {"skuId":"05e9a617-0261-4cee-bb44-138d3ef5d965","name":"Microsoft 365 E3","partNumber":"SPE_E3"},
+  {"skuId":"06ebc4ee-1bb5-47dd-8120-11324bc54e06","name":"Microsoft 365 E5","partNumber":"SPE_E5"},
+  {"skuId":"cbdc14ab-d96c-4c30-b9f4-6ada7cdc1d46","name":"Microsoft 365 Business Premium","partNumber":"SPB"}
+]

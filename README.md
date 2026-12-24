@@ -1,0 +1,88 @@
+# LicenseGuard
+
+**Microsoft 365 license security monitoring with Defender for Cloud Apps, Power Automate, Excel Online (Business), and Office Scripts.**
+
+LicenseGuard compares audited entitlement snapshots, records the actor reported by the source, and produces actionable HTML security notifications. It detects assignments, removals, replacements, and disabled-service-plan changes when sufficient audit evidence is available. It never changes licenses.
+
+> **Private, unlicensed preparation release — 0.1.0.** Publication rights have not been confirmed. Do not publish this repository, enable public Pages, or add an open-source license yet. `private: true` prevents accidental npm publication; it does not control GitHub visibility.
+
+## What is ready, and what needs validation
+
+The processing core, generated paste-ready script, synthetic examples, workbook template, local regression suite, and deployment documentation are included. Local tests use a workbook API double, not Microsoft 365 services. No real tenant has been connected or changed, and the GitHub workflow has not run on a hosted repository.
+
+**Deployment requires a tenant-specific evidence binding.** The standard Defender connector retrieves activities by the performing user's Entra ID. Its activity item schema and the roles of entities in an alert are not sufficiently specified to promise universal actor/target extraction. The guide includes a conservative alert-review baseline, a tested-format enrichment workflow, and the verification steps to enable automatic enrichment. Missing evidence always stays visible. See [deployment](docs/deployment.md) and [input contracts](docs/input-contract.md).
+
+This is a low-volume detective control, not a complete license inventory, transaction log, or exactly-once delivery system. The no-premium route has retrieval limits and may require manual audit enrichment. There is no additional Azure resource, dedicated server, database, or runtime package dependency.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Microsoft 365 entitlement change] --> B[Underlying audit records]
+    B --> C[Defender activity policy]
+    C --> D[Power Automate alert trigger]
+    D --> E{Verified actor and evidence binding?}
+    E -->|Yes| F[Standard connector activity retrieval]
+    E -->|No| G[Manual-review notification]
+    F --> H[Normalize and correlate multiple records]
+    I[Authorized manual audit export] --> H
+    H --> J[Office Script processor]
+    K[Excel SKU catalog] --> J
+    J --> L[Excel pending history]
+    L --> M[Outlook HTML notification]
+    M -->|Action succeeds| N[Office Script acknowledgement]
+```
+
+## Capabilities
+
+| Capability | Behavior |
+| --- | --- |
+| Change classification | Set differences between explicit old/new SKU snapshots; plan differences within retained SKUs |
+| Actor attribution | Uses the audit actor; preserves application identities and unknown actors |
+| Correlation | Explicit record IDs or audit correlation ID first; actor + target + ±10 minutes only as labeled heuristic |
+| Fragment handling | Combines compatible snapshots within a transaction/actor/target; conflicts require review |
+| Duplicate suppression | Canonical transaction/event + actor + target + delta; independent of Defender alert grouping keys |
+| Delivery recovery | Persist pending, send, acknowledge; replay pending after failure |
+| Resource bounds | 100 input records, 250,000 input characters, 100 pending / 1,000 history rows, 750,000 serialized history characters |
+| Retention | Seven days for sent rows, cleaned during process/drain; pending is never silently evicted |
+| Product names | Editable, sourced starter catalog; unknown identifiers remain visible |
+| Escaping | All dynamic HTML text escaped; no untrusted links, remote images, or raw HTML insertion |
+
+## Deploy
+
+1. Review [research and compatibility findings](docs/research.md), [security](SECURITY.md), and [known limits](docs/limitations.md).
+2. Upload [LicenseGuard.xlsx](workbook/LicenseGuard.xlsx) to a restricted OneDrive for Business or SharePoint library supported by Excel Online (Business).
+3. In Excel on the web, open **Automate → New Script** and paste all of [LicenseGuard.ts](office-scripts/LicenseGuard.ts). Save as `LicenseGuard`.
+4. Follow [Power Automate deployment](docs/deployment.md) and [Defender policy setup](docs/defender-policy.md).
+5. Complete the [tenant acceptance checklist](docs/validation.md), including all four change types, before relying on enriched notifications.
+6. Assign an operational owner for [recovery](docs/troubleshooting.md) and [bulk-change maintenance](docs/maintenance.md).
+
+Do not replace your operational workbook with a fresh template during upgrades: the history is the duplicate-suppression and delivery-recovery state.
+
+## Local development
+
+Requires Node.js 22.18+ (CI uses 24), npm, and Python 3 for workbook validation. No tenant credentials are needed.
+
+```sh
+npm ci --ignore-scripts
+npm run check
+python tools/verify_workbook.py
+```
+
+`npm run build` assembles the self-contained script from `src/core.ts` and `src/adapter.ts`, and regenerates synthetic samples, HTML examples, and catalog CSV. TypeScript 4.0.3 checks compatibility against the minimal Excel API contract in `tests/excel-api.d.ts`; this does not replace the Office Scripts editor's checks. See [validation](docs/validation.md).
+
+## Repository map
+
+| Path | Purpose |
+| --- | --- |
+| `src/` | Pure processor and workbook adapter |
+| `office-scripts/LicenseGuard.ts` | Generated, self-contained administrator script |
+| `workbook/LicenseGuard.xlsx` | Reusable three-sheet template with `Catalog` and `History` tables |
+| `catalog/` | Maintainable product identifiers and provenance |
+| `templates/` | Actual rendered synthetic HTML notification examples |
+| `samples/` | Synthetic normalized, UAL, Graph, malformed, and fragmented examples |
+| `tests/` | Core, adapter, and fixture regressions |
+| `docs/` | Deployment, operation, research, and acceptance guides |
+| `.github/workflows/ci.yml` | Tests, type check, generated-file drift and workbook validation |
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md), and [PUBLICATION.md](PUBLICATION.md). Microsoft product names and SKU identifiers identify Microsoft products; LicenseGuard is not a Microsoft product or endorsement.

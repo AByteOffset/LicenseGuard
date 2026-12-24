@@ -1,0 +1,20 @@
+{
+  "synthetic": true,
+  "alert": {
+    "id": "synthetic-alert-001",
+    "time": "2026-12-01T12:00:00.000Z",
+    "actor": "admin@example.com",
+    "target": "person@example.com",
+    "correlationId": "synthetic-transaction-001",
+    "eventIds": []
+  },
+  "records": [
+    {
+      "AuditData": "{\"Id\":\"synthetic-audit-001\",\"CreationTime\":\"2026-12-01T12:00:00.000Z\",\"InterSystemsId\":\"synthetic-transaction-001\",\"UserId\":\"admin@example.com\",\"ObjectId\":\"person@example.com\",\"Operation\":\"Update user.\",\"ResultStatus\":\"Success\",\"ModifiedProperties\":[{\"Name\":\"AssignedLicense\",\"OldValue\":\"[]\",\"NewValue\":\"[{\\\"SkuId\\\":\\\"6fd2c87f-b296-42f0-b197-1e91e994b900\\\",\\\"DisabledPlans\\\":[]}]\"}]}"
+    }
+  ],
+  "coverage": "complete",
+  "expectedKinds": [
+    "License assignment"
+  ]
+}

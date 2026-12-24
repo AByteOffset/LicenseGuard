@@ -1,0 +1,51 @@
+{
+  "synthetic": true,
+  "alert": {
+    "id": "synthetic-alert-001",
+    "time": "2026-12-01T12:00:00.000Z",
+    "actor": "admin@example.com",
+    "target": "person@example.com",
+    "correlationId": "",
+    "eventIds": []
+  },
+  "records": [
+    {
+      "schema": "licenseguard/v1",
+      "id": "synthetic-audit-001",
+      "correlationId": "transaction-a",
+      "time": "2026-12-01T12:00:00.000Z",
+      "actor": "admin@example.com",
+      "target": "person@example.com",
+      "operation": "Change user license.",
+      "result": "success",
+      "before": [],
+      "after": [
+        {
+          "skuId": "6fd2c87f-b296-42f0-b197-1e91e994b900",
+          "disabledPlans": []
+        }
+      ]
+    },
+    {
+      "schema": "licenseguard/v1",
+      "id": "synthetic-audit-002",
+      "correlationId": "transaction-b",
+      "time": "2026-12-01T12:00:00.000Z",
+      "actor": "admin@example.com",
+      "target": "person@example.com",
+      "operation": "Change user license.",
+      "result": "success",
+      "before": [],
+      "after": [
+        {
+          "skuId": "06ebc4ee-1bb5-47dd-8120-11324bc54e06",
+          "disabledPlans": []
+        }
+      ]
+    }
+  ],
+  "coverage": "complete",
+  "expectedKinds": [
+    "Manual review required"
+  ]
+}

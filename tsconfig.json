@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "target": "ES2019", "module": "ESNext", "strict": true,
+    "lib": ["ES2019"], "types": [], "skipLibCheck": true
+  },
+  "include": ["office-scripts/LicenseGuard.ts", "tests/excel-api.d.ts"]
+}
