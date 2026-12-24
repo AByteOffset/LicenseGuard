@@ -4,9 +4,9 @@
 
 The operator reports that the **original** Office Script and flow detected individual Microsoft 365 Business Premium assignment and removal, detected a Teams Premium assignment, and suppressed duplicate notifications. These observations were supplied for this refactoring request; this repository does not include production payloads or independent tenant access. Do not generalize them to every license SKU, service plan or audit format.
 
-GitHub Actions for the prior v0.2.0 repository commit `345a63c` [completed successfully](https://github.com/AByteOffset/LicenseGuard/actions/runs/51676677259). That result is historical; the refactoring branch needs its own CI run and tenant acceptance.
+GitHub Actions for the prior v0.2.0 repository commit `345a63c` [completed successfully](https://github.com/AByteOffset/LicenseGuard/actions/runs/51676677259). That result is historical. The restored original-processor branch passed both [push CI](https://github.com/AByteOffset/LicenseGuard/actions/runs/51684504783) and [pull-request CI](https://github.com/AByteOffset/LicenseGuard/actions/runs/51684509552), with 21 synthetic tests. Tenant acceptance remains necessary.
 
-## Locally tested on this branch
+## Automated synthetic checks
 
 `npm run check` tests the copied script through a workbook double and checks its TypeScript 4.0.3 syntax. The tests cover assignment, removal, replacement, disabled-plan modification, `LicenseAssignmentDetail` object/text forms, HTML escaping, unchanged and duplicate suppression, later independent changes, cross-representation suppression, sequence reconstruction, incomplete/ambiguous/malformed evidence, reservation timing and the 500-row cap. The source hash test guards against accidental edits to the supplied implementation. Additional local tests check the recorded flow expressions and simulate the reconstructed timestamp expression against synthetic native-email examples, including CRLF and wrapped UTC. `python3 tools/verify_workbook.py` checks that the committed workbook has one blank sheet and no tables, formulas, macros or external links. These checks are synthetic simulations, not an Office Scripts host or Power Automate run.
 

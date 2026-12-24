@@ -1,7 +1,7 @@
-# Publication and repository visibility
+# Release and privacy guidance
 
-This branch may be pushed only to the **private** LicenseGuard repository for review. A private pull request is not authorization to make the repository public. Do not enable public Pages, releases or packages, and do not add an open-source license until the owner confirms publication rights.
+LicenseGuard is an independent community project distributed under the [MIT License](LICENSE). The repository intentionally retains `private: true` in npm metadata to prevent accidental publication to the npm registry; it does not set GitHub repository visibility.
 
-`private: true` and `UNLICENSED` in npm metadata prevent accidental package publication; they do not enforce GitHub visibility or grant reuse rights. Verify GitHub visibility before pushing and after repository setting changes. The synthetic commit identity `LicenseGuard Maintainers <maintainers@example.com>` avoids putting a real employee identity in the portable history; it does not establish authorship rights.
+Use only independently shareable source, synthetic fixtures and public product identifiers in the repository, issues, pull requests and release notes. Never publish real alert email, audit exports, tenant identifiers, credentials, private customer information or production workbooks. Review revisions and Git history for sensitive information before publishing.
 
-Before any public release, confirm ownership and contractual restrictions, review all files and Git history for confidential material, choose a license explicitly, validate third-party attribution and security contacts, and complete real-tenant deployment acceptance. No such approval is recorded here.
+The community preview packages the original processor. Its synthetic CI checks do not certify Microsoft 365 tenant behavior. Complete the [tenant acceptance checklist](docs/validation.md) before operational reliance. LicenseGuard is not a Microsoft product or endorsement.

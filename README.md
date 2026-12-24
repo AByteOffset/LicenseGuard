@@ -1,12 +1,14 @@
 # LicenseGuard
 
+[![Validate LicenseGuard](https://github.com/AByteOffset/LicenseGuard/actions/workflows/ci.yml/badge.svg)](https://github.com/AByteOffset/LicenseGuard/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 LicenseGuard is a detective identity security and license governance control for individual Microsoft 365 license changes. It combines a Microsoft Defender for Cloud Apps activity policy, native alert email, Power Automate, and one Excel Office Script. It reports an affected user, the audited actor, and assigned, removed or modified license entitlements. It never assigns, modifies or revokes a license.
 
-**Private refactoring draft (0.3.0).** This branch packages the operator-supplied production Office Script as the authority. It preserves `main(workbook, matched, catalog)`, its `rawDataJson` parsing, `RecentAlerts` duplicate history, HTML return value and review errors. The prior v0.2.0 implementation remains on `main`. No public release or open-source license is authorized.
+**Community preview — v0.3.0.** This release packages the original Office Script with its `main(workbook, matched, catalog)` interface, `rawDataJson` parsing, `RecentAlerts` duplicate history, HTML return value and review errors. Licensed under [MIT](LICENSE). LicenseGuard is an independent community project, not a Microsoft product.
 
 The operator reports that the original automation has detected individual Microsoft 365 Business Premium assignments and removals, Teams Premium assignments, and suppressed duplicate notices in production. Those are prior observations, not results reproduced by this repository. Local tests use only synthetic records and a workbook double; replacements, disabled-plan changes, fragment failures and other edge cases still need acceptance in a Microsoft 365 tenant. [Tenant validation](docs/validation.md) states the boundary.
 
-The prior v0.2.0 and this private refactoring branch have passed separate GitHub Actions runs. CI tests synthetic behavior only; check the latest run for this branch before merge. The project remains private.
+The original-processor branch passed both push and pull-request CI with 21 synthetic regression tests. CI does not certify the live Microsoft 365 deployment. Use the status badge above to check the latest validation on `main`.
 
 ```mermaid
 flowchart LR
@@ -44,4 +46,4 @@ npm run check
 python3 tools/verify_workbook.py
 ```
 
-The checks run synthetic regressions against the copied source, type-check it with TypeScript 4.0.3 and verify the blank XLSX structure. They do not certify the Office Scripts editor or Power Automate connector behavior. See [contributing](CONTRIBUTING.md), [change history](CHANGELOG.md), [recovery](docs/troubleshooting.md), [bulk-change maintenance](docs/maintenance.md) and [publication controls](PUBLICATION.md).
+The checks run synthetic regressions against the copied source, type-check it with TypeScript 4.0.3 and verify the blank XLSX structure. They do not certify the Office Scripts editor or Power Automate connector behavior. See [contributing](CONTRIBUTING.md), [change history](CHANGELOG.md), [recovery](docs/troubleshooting.md), [bulk-change maintenance](docs/maintenance.md) and [release and privacy guidance](PUBLICATION.md).

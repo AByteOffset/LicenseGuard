@@ -21,7 +21,7 @@ test('local documentation links resolve after removing the obsolete architecture
     }
   }
 });
-test('catalog matches the original Compose object contract and repository remains private', () => {
+test('catalog matches the original Compose object contract and npm publication stays disabled', () => {
   const catalog = JSON.parse(fs.readFileSync(path.join(root, 'catalog/sku-catalog.json')));
   assert.ok(!Array.isArray(catalog));
   for (const [id, name] of Object.entries(catalog)) {
@@ -29,6 +29,6 @@ test('catalog matches the original Compose object contract and repository remain
     assert.ok(typeof name === 'string' && name.length > 0 && name.length <= 256);
   }
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json')));
-  assert.equal(pkg.private, true); assert.equal(pkg.license, 'UNLICENSED');
-  assert.equal(fs.existsSync(path.join(root, 'LICENSE')), false);
+  assert.equal(pkg.private, true); assert.equal(pkg.license, 'MIT');
+  assert.match(fs.readFileSync(path.join(root, 'LICENSE'), 'utf8'), /^MIT License\n/);
 });
