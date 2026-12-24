@@ -19,5 +19,4 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm run check
-      - run: git diff --exit-code -- office-scripts templates samples catalog
       - run: python3 tools/verify_workbook.py

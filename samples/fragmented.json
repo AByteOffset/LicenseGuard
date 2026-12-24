@@ -1,46 +1,68 @@
 {
   "synthetic": true,
-  "alert": {
-    "id": "synthetic-alert-001",
-    "time": "2026-12-01T12:00:00.000Z",
-    "actor": "admin@example.com",
-    "target": "person@example.com",
-    "correlationId": "synthetic-transaction-001",
-    "eventIds": []
-  },
-  "records": [
+  "matched": [
     {
-      "schema": "licenseguard/v1",
-      "id": "synthetic-audit-001",
-      "correlationId": "synthetic-transaction-001",
-      "time": "2026-12-01T12:00:00.000Z",
-      "actor": "admin@example.com",
-      "target": "person@example.com",
-      "operation": "Change user license.",
-      "result": "success",
-      "before": null,
-      "after": [
-        {
-          "skuId": "6fd2c87f-b296-42f0-b197-1e91e994b900",
-          "disabledPlans": []
-        }
-      ]
+      "rawDataJson": {
+        "ObjectId": "person@example.com",
+        "UserId": "admin@example.com",
+        "Operation": "Change user license.",
+        "ResultStatus": "Success",
+        "CreationTime": "2026-12-01T12:00:00Z",
+        "Id": "synthetic-part-3",
+        "InterSystemsId": "synthetic-correlation-001",
+        "ModifiedProperties": [],
+        "ExtendedProperties": [
+          {
+            "Name": "additionalDetails",
+            "Value": "{\"id\":\"synthetic-sequence-001\",\"seq\":\"3\",\"c\":\"3\",\"b\":\"f-43b6-9290-aec052964950\\\\\\\\\\\\\\\",\\\\\\\\\\\\\\\"DisabledPlans\\\\\\\\\\\\\\\":[]}]\\\\\\\"}]\\\"}\"}"
+          }
+        ]
+      }
     },
     {
-      "schema": "licenseguard/v1",
-      "id": "synthetic-audit-002",
-      "correlationId": "synthetic-transaction-001",
-      "time": "2026-12-01T12:00:00.000Z",
-      "actor": "admin@example.com",
-      "target": "person@example.com",
-      "operation": "Change user license.",
-      "result": "success",
-      "before": [],
-      "after": null
+      "rawDataJson": {
+        "ObjectId": "person@example.com",
+        "UserId": "admin@example.com",
+        "Operation": "Change user license.",
+        "ResultStatus": "Success",
+        "CreationTime": "2026-12-01T12:00:00Z",
+        "Id": "synthetic-part-1",
+        "InterSystemsId": "synthetic-correlation-001",
+        "ModifiedProperties": [],
+        "ExtendedProperties": [
+          {
+            "Name": "additionalDetails",
+            "Value": "{\"id\":\"synthetic-sequence-001\",\"seq\":\"1\",\"c\":\"3\",\"b\":\"{\\\"targetUpdatedProperties\\\":\\\"[{\\\\\\\"Name\\\\\\\":\\\\\\\"AssignedLicense\\\\\\\",\\\\\\\"Ol\"}"
+          }
+        ]
+      }
+    },
+    {
+      "rawDataJson": {
+        "ObjectId": "person@example.com",
+        "UserId": "admin@example.com",
+        "Operation": "Change user license.",
+        "ResultStatus": "Success",
+        "CreationTime": "2026-12-01T12:00:00Z",
+        "Id": "synthetic-part-2",
+        "InterSystemsId": "synthetic-correlation-001",
+        "ModifiedProperties": [],
+        "ExtendedProperties": [
+          {
+            "Name": "additionalDetails",
+            "Value": "{\"id\":\"synthetic-sequence-001\",\"seq\":\"2\",\"c\":\"3\",\"b\":\"dValue\\\\\\\":\\\\\\\"[]\\\\\\\",\\\\\\\"NewValue\\\\\\\":\\\\\\\"[{\\\\\\\\\\\\\\\"SkuId\\\\\\\\\\\\\\\":\\\\\\\\\\\\\\\"6432c818-bce\"}"
+          }
+        ]
+      }
     }
   ],
-  "coverage": "complete",
-  "expectedKinds": [
-    "License assignment"
-  ]
+  "expected": "Assigned",
+  "catalog": {
+    "6fd2c87f-b296-42f0-b197-1e91e994b900": "Office 365 E3",
+    "c7df2760-2c81-4ef7-b578-5b5392b571df": "Office 365 E5",
+    "05e9a617-0261-4cee-bb44-138d3ef5d965": "Microsoft 365 E3",
+    "06ebc4ee-1bb5-47dd-8120-11324bc54e06": "Microsoft 365 E5",
+    "cbdc14ab-d96c-4c30-b9f4-6ada7cdc1d46": "Microsoft 365 Business Premium",
+    "6432c818-bcef-43b6-9290-aec052964950": "Microsoft Teams Premium"
+  }
 }

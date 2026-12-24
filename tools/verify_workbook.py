@@ -1,27 +1,18 @@
-"""Validate the committed XLSX using only Python's standard library."""
+"""Verify the committed workbook is a blank, macro-free XLSX for the original script."""
 from pathlib import Path
-import json
-import zipfile
+from zipfile import ZipFile
 import xml.etree.ElementTree as ET
 
-root = Path(__file__).resolve().parents[1]
-ns = {'m': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
-with zipfile.ZipFile(root / 'workbook' / 'LicenseGuard.xlsx') as z:
-    assert z.testzip() is None
-    tables = {}
-    for name in z.namelist():
-        if name.startswith('xl/tables/') and name.endswith('.xml'):
-            t = ET.fromstring(z.read(name))
-            tables[t.attrib['name']] = [c.attrib['name'] for c in t.find('m:tableColumns', ns)]
-    assert tables['History'] == ['Key', 'Status', 'CreatedUtc', 'UpdatedUtc', 'Payload']
-    assert tables['Catalog'][:2] == ['SkuId', 'ProductName']
-    assert not any('vbaProject' in n or 'externalLinks/' in n for n in z.namelist())
-    for name in z.namelist():
-        if name.startswith('xl/worksheets/') and name.endswith('.xml'):
-            tree = ET.fromstring(z.read(name))
-            assert not tree.findall('.//m:f', ns), 'Template must not contain formulas'
-    shared = z.read('xl/sharedStrings.xml').decode() if 'xl/sharedStrings.xml' in z.namelist() else ''
-    all_sheets = ''.join(z.read(n).decode() for n in z.namelist() if n.startswith('xl/worksheets/') and n.endswith('.xml'))
-    for item in json.loads((root / 'catalog' / 'sku-catalog.json').read_text()):
-        assert item['skuId'] in shared + all_sheets
-print('Workbook structure, tables, catalog and macro/formula checks passed')
+path = Path(__file__).resolve().parents[1] / "workbook" / "LicenseGuard.xlsx"
+ns = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
+with ZipFile(path) as book:
+    names = set(book.namelist())
+    assert "xl/workbook.xml" in names and "xl/worksheets/sheet1.xml" in names
+    assert not any("vbaProject" in name or name.startswith("xl/tables/") or "externalLink" in name for name in names)
+    root = ET.fromstring(book.read("xl/workbook.xml"))
+    sheets = root.findall("m:sheets/m:sheet", ns)
+    assert len(sheets) == 1 and sheets[0].attrib["name"] == "Sheet1"
+    sheet = ET.fromstring(book.read("xl/worksheets/sheet1.xml"))
+    assert not sheet.findall(".//m:c", ns), "Template contains cell data"
+    assert not sheet.findall(".//m:f", ns), "Template contains formulas"
+print("Blank workbook structure verified: one empty Sheet1, no tables, formulas, macros or external links")

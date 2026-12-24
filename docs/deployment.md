@@ -1,143 +1,42 @@
-# Power Automate deployment — native alert email
+# Power Automate deployment: original validated flow
 
-**Primary path:** Defender policy → native alert email → automation mailbox → **When a new email arrives (V3)** → extract target UPN, activity UTC time and actor Entra object ID → ingestion delay → standard Defender activity retrieval → matching successful audit records → Office Script with workbook catalog → confirmed-change or review-required HTML notification.
+This guide follows the operator's existing sequence. It uses **one Office Script call** and a dedicated [blank workbook](../workbook/LicenseGuard.xlsx). The script creates `RecentAlerts` automatically. Keep trigger concurrency at **one simultaneous run**; do not run a second writer against the same workbook.
 
-Manual enrichment is recovery only. No direct Defender trigger, additional hosting, premium connector, directory lookup or new dependency is required. The workbook already supplies the SKU catalog; do not add a redundant List rows action.
+The supplied original script documents two exact Run script expressions. It does **not** include the verified expressions for email extraction, profile lookup, actor object ID, activity timestamp, matching filter, Match Count or nonempty-result check. Those fields are marked **Original expression required** below. Obtain them from the existing flow/export and verify them against a sanitized test; do not paste a guessed replacement. The [input contract](input-contract.md) states what the filter must pass to the script.
 
-## 1. Setup and compatibility
+| Step | Action and required configuration | Expression/configuration source |
+| --- | --- | --- |
+| 1 | Defender activity policy detects one `Change user license.` event | [Policy guide](defender-policy.md); verify tenant filters and alert limit |
+| 2 | Defender sends its native alert to the dedicated automation mailbox | Verify native sender, subject, recipient and anti-spoofing controls |
+| 3 | Outlook **When a new email arrives (V3)** watches that mailbox; concurrency = **1** | Verify folder and filters against the original flow; a shared mailbox uses a different trigger |
+| 4 | Convert the full alert body to text | **Original expression required** for body input and the tenant's conversion action |
+| 5 | Extract the affected user's UPN | **Original expression required**; validate against a native alert, including forwarded/duplicate labels |
+| 6 | Retrieve the user profile | **Original expression required** for the profile input and the connector/action choice |
+| 7 | Extract the performing actor's Entra object ID | **Original expression required**. Prove the GUID is the performer, not the affected user, tenant or application |
+| 8 | Delay for audit ingestion | Preserve the working flow's delay value; document measured latency |
+| 9 | Standard Defender for Cloud Apps **Get activities** | **Original expression required** for user-ID input, limit and returned array path |
+| 10 | Extract the alert's **activity** timestamp | **Original expression required**; never substitute email receipt time |
+| 11 | Filter the retrieved records to matching, successful license audit events; name the result `Matching_License_Event` | **Original filter expression required**. Preserve all sequence parts and the `{rawDataJson: Raw}` wrapper |
+| 12 | Calculate `Match Count` for diagnostics | **Original expression required**; zero matches must reach review through the script/error path |
+| 13 | Compose `SKU_Catalog` | Paste the JSON object from [sku-catalog.json](../catalog/sku-catalog.json), then maintain it as described in [catalog guidance](../catalog/README.md) |
+| 14 | Excel Online (Business) **Run script** on the blank workbook | Paste the [original script](../office-scripts/LicenseGuard.ts); exact `matched` and `catalog` expressions appear below |
+| 15 | Check whether Run script returned a nonempty string | **Original condition expression required**; empty means duplicate or unchanged, not an error |
+| 16 | Send the nonempty result as HTML to fixed authorized recipients | **Original result-expression/Send action mapping required**; [examples](../templates/README.md) show script output |
+| 17 | On processing failure, send a fixed review-required notice to the security owner | **Original run-after/error mapping required**; do not expose raw email/audit content or mark a failure as no change |
 
-Use a licensed automation **user mailbox** for V3, a restricted workbook location, fixed internal recipients, and the standard Outlook, Defender and Excel connections. V3 monitors its connection's user mailbox; a shared mailbox requires the separate shared-mailbox V2 trigger and is an optional variant. Confirm entitlements, DLP, and Office Scripts availability.
-
-Upload `workbook/LicenseGuard.xlsx`, retain `Catalog` and `History`, paste the complete generated `office-scripts/LicenseGuard.ts` into Excel Automate and save as `LicenseGuard`. For a dry run, use a **copy** of the workbook and `samples/mailbox-assignment.json`: run the script with `command=process`, `alertJson` set to the JSON text of the fixture's `alert` object, `recordsJson` set to the JSON text of its `records` array, `finalAttempt=true`, `coverage=bounded`, `ackJson=[]`, and `nowIso=2026-12-01T12:06:00.000Z`. The expected pending notice is a license assignment; inspect the disposable workbook's History row. These two JSON parameters are strings, not file paths. Preserve production History during upgrades.
-
-Complete the [compatibility checklist](compatibility-checklist.md) against an authorized test alert and actual connector response from your tenant. If you already have validated extraction selectors, use them. The example labels below are **synthetic mapping fixtures**, not universal native Defender labels. Configure the actual binding once; do not leave identities blank as a normal deployment mode.
-
-## 2. Defender policy and trigger
-
-Follow [policy setup](defender-policy.md): single-activity **Change user license.**, native alert email to the automation mailbox. Do not associate the direct Defender Power Automate trigger with the same policy.
-
-First capture a native email from one authorized test change and inspect a standard Defender activity retrieval in a test flow. Record the actual sender, subject, affected-user field, activity timestamp, actor object ID, response array path and record wrapper in your restricted deployment notes. Confirm each identity against the Defender audit view; do not commit the real payload. Then create `LicenseGuard - Monitor`, Outlook **When a new email arrives (V3)**. Folder: automation mailbox Inbox receiving alerts directly. From: verified native sender from your accepted test alert. Subject Filter: unique policy text verified in the actual subject. Only with Attachments: No. Include Attachments: No. Trigger concurrency: enabled, degree **1**.
-
-Sender/subject filters scope the flow; they do not authenticate messages. Use existing Exchange anti-spoofing controls and restrict delivery of purported native alerts to this channel. Do not accept forwarded/replied copies as native evidence. Moving old messages to a watched folder is not reliable replay; resubmit the flow or use recovery.
-
-Initialize Object variable `Batch` to `json('{}')`. Put subsequent actions inside Scope `Process_and_deliver` so extraction/retrieval errors reach section 7. Rename actions before inserting expressions. Expression-tab values have no `@{...}` wrapper; advanced Filter array syntax below includes its required `@`.
-
-## 3. Extract the alert fields
-
-Retain existing validated HTML selectors if available. For a text-label binding, use standard Content Conversion **Html to text**, name `Alert_text`, Content = V3 **Body** token, normally `triggerBody()?['body']`. This connector is Preview; validate availability and conversion behavior. Never parse truncated `bodyPreview`.
-
-Use one Compose, `Alert_fields`, with object properties below, entering expression values through the designer:
-
-| Property | Value |
-| --- | --- |
-| `schema` | literal `licenseguard/mail-v1` |
-| `id` | `coalesce(triggerBody()?['internetMessageId'],triggerBody()?['id'])` |
-| `target` | first expression below |
-| `actor` | second expression below |
-| `time` | third expression below |
-
-These selectors match `samples/native-alert-email.txt`; substitute the exact markers/boundaries from your verified native alert:
+The two expressions present in the original script's deployment comment are:
 
 ```text
-if(equals(length(split(body('Alert_text'),'Affected user UPN: ')),2),toLower(trim(first(split(last(split(body('Alert_text'),'Affected user UPN: ')),decodeUriComponent('%0A'))))),'')
+matched = string(body('Matching_License_Event'))
+catalog = string(outputs('SKU_Catalog'))
 ```
 
-```text
-if(equals(length(split(body('Alert_text'),'Actor object ID: ')),2),toLower(trim(first(split(last(split(body('Alert_text'),'Actor object ID: ')),decodeUriComponent('%0A'))))),'')
-```
+Enter each right-hand expression into the matching **Run script** parameter. `SKU_Catalog` must be a JSON object keyed by lowercase SKU GUIDs; the catalog is not read from Excel. The `matched` value must serialize an array of objects with `rawDataJson` objects. Do not rename those two actions without updating the expressions.
 
-```text
-if(equals(length(split(body('Alert_text'),'Activity time (UTC): ')),2),trim(first(split(last(split(body('Alert_text'),'Activity time (UTC): ')),decodeUriComponent('%0A')))),'')
-```
+For a local dry run, copy the `matched` array and `catalog` object from [assignment.json](../samples/assignment.json) into the two string parameters on a **disposable** copy of the workbook. The result should contain `Assigned`, and the script should create `RecentAlerts`. The sample's `synthetic` and `expected` fields are documentation metadata, not script input.
 
-Require each marker exactly once. Conversion can wrap lines, uppercase headings and append `[mailto:...]` to links. A split label/value or decorated UPN needs a verified selector for that structure; do not delete arbitrary text until it resembles an identity. Time must be UTC ISO, such as `2026-12-01T12:00:00.000Z`. For a known local format use `convertTimeZone` with the verified source zone and `yyyy-MM-ddTHH:mm:ss.fffZ` output. Never append `Z` to an unknown timezone or substitute receipt time.
+Send the script's nonempty return as HTML. The original implementation produces a compact fragment with the affected user, changes, actor and UTC time. [Rendered examples](../templates/README.md) are from that exact source. A thrown `Review:` error is a processing failure and needs the review-required branch. Empty output is a valid suppression result. Never send a confirmed-change email from an alert when the script failed.
 
-Add Condition `Fields_present`:
+The history key is stored before Outlook delivery. If Send fails, do not simply rerun the script: it may return `''` because the key was already reserved. Follow [recovery](troubleshooting.md). Do not add acknowledgement actions or a pending queue to this flow.
 
-```text
-and(not(empty(outputs('Alert_fields')?['id'])),contains(outputs('Alert_fields')?['target'],'@'),equals(length(outputs('Alert_fields')?['actor']),36),not(empty(outputs('Alert_fields')?['time'])))
-```
-
-No: send the fixed review message in section 7. Yes: continue. The script additionally validates GUID actor, UPN and UTC time; this guard is not the full validator. `id` is the native message reference, not an audit transaction ID. Never populate audit `correlationId` from the mailbox ID or Defender alert grouping key. Notifications display the message ID as the alert reference, allowing retrieval of the original native alert.
-
-## 4. Delay, retrieve and correlate candidates
-
-In Yes add Delay: 5 Minutes. Then standard Defender for Cloud Apps **Get Defender for Cloud Apps activities**, name `Get_activities`: Microsoft Entra ID User ID = `outputs('Alert_fields')?['actor']`, Limit = `100`.
-
-Five minutes is an adjustable default, not an ingestion SLA. The primary path uses one delay and one query. Add polling only if tenant measurements justify it. Missing evidence generates review and can be resolved through later resubmission.
-
-Add Filter array `Matching_records`, From:
-
-```text
-coalesce(body('Get_activities')?['data'],json('[]'))
-```
-
-Use your verified connector field paths. The exact example below assumes **object-valued `rawEventData` containing Graph-style fields**, including one target with a UPN. This is a supported synthetic test profile, not a universal documented Defender payload:
-
-```text
-@if(equals(length(coalesce(item()?['rawEventData']?['targetResources'],json('[]'))),1),and(contains(createArray('success','succeeded'),toLower(coalesce(item()?['rawEventData']?['result'],''))),contains(createArray('change user license','change user license.','update user','update user.','set license properties','set license properties.'),toLower(coalesce(item()?['rawEventData']?['activityDisplayName'],''))),equals(toLower(coalesce(item()?['rawEventData']?['initiatedBy']?['user']?['id'],'')),outputs('Alert_fields')?['actor']),equals(toLower(coalesce(item()?['rawEventData']?['targetResources']?[0]?['userPrincipalName'],'')),outputs('Alert_fields')?['target']),greaterOrEquals(ticks(coalesce(item()?['rawEventData']?['activityDateTime'],'1900-01-01T00:00:00Z')),ticks(addMinutes(outputs('Alert_fields')?['time'],-10))),lessOrEquals(ticks(coalesce(item()?['rawEventData']?['activityDateTime'],'1900-01-01T00:00:00Z')),ticks(addMinutes(outputs('Alert_fields')?['time'],10)))),false)
-```
-
-This retains successful license changes and related user-update/license-property records for the same actor and target within ±10 minutes. **Do not filter for the presence of AssignedLicense or ModifiedProperties:** sequence events may have only `additionalDetails`. Keep all matching candidates, not just the first. The script rechecks correlation and detects ambiguity after reconstruction.
-
-For direct Graph records remove the `rawEventData` segment. For UAL use `ResultStatus`, `Operation`, `CreationTime`, `ObjectId`, and a **proven actor-object-ID field**. `UserId` is often a UPN and cannot be compared to the email GUID as the same identifier. If the GUID is absent, that binding is unresolved until explicitly mapped. Do not assume the query actor proves each record's initiator. A JSON-string wrapper may need a Select/json conversion only when your actual binding requires it; do not add one for supported object responses. Unsupported/malformed metadata must reach review.
-
-Check the original retrieval size before filtering; the standard action does not expose complete paginated audit search.
-
-## 5. Process records and catalog
-
-Run Excel Online (Business) **Run script**, name `Process`, on the existing workbook/script:
-
-| Parameter | Value |
-| --- | --- |
-| `command` | literal `process` |
-| `alertJson` | `string(outputs('Alert_fields'))` |
-| `recordsJson` | `string(body('Matching_records'))` |
-| `finalAttempt` | boolean `true` |
-| `coverage` | expression below |
-| `ackJson` | literal `[]` |
-| `nowIso` | `utcNow()` |
-
-```text
-if(or(greaterOrEquals(length(coalesce(body('Get_activities')?['data'],json('[]'))),100),equals(body('Get_activities')?['hasNext'],true)),'limited','bounded')
-```
-
-`bounded` means a validated bounded candidate query, **not complete tenant coverage**. A saturated/continuing response is `limited` and produces review. Use `unknown` or the failure branch for an unrecognized schema; never force `complete` to suppress warnings.
-
-The adapter reads the workbook Catalog and passes it with the records to the pure processor. The script reconstructs complete sequences, compares license states, suppresses retained duplicate keys, and persists escaped notifications. Unresolved evidence produces review; a known delta can accompany review when other evidence is incomplete.
-
-Set `Batch` to `json(body('Process')?['result'])`. Run script returns a JSON string.
-
-## 6. Send, acknowledge and drain
-
-Retain the existing durable delivery loop. Do until: `equals(variables('Batch')?['pending'],0)`, Count `10`, Timeout `PT30M`:
-
-1. Apply to each `For_each_notification`: `variables('Batch')?['notifications']`, concurrency disabled.
-2. Inside: Outlook **Send an email (V2)**, `Send_notification`, fixed internal recipient, Subject = `items('For_each_notification')?['subject']`, HTML Body = `items('For_each_notification')?['html']`. Insert Body in code/HTML view. Do not double-escape or append raw data.
-3. After successful send: Delay 5 Seconds, Run script `Acknowledge`, `command=ack`, `ackJson=string(createArray(items('For_each_notification')?['key']))`, `nowIso=utcNow()`, other parameters defaulted. Run-after requires send success.
-4. Outside Apply to each, inside Do until: Delay 5 Seconds, Run script `Drain`, `command=drain`, `nowIso=utcNow()`, other defaults. Set Batch = `json(body('Drain')?['result'])`.
-
-At most 20 pending notices return per call. Storage/acknowledgement is for recovery, not another audit-query stage. Use retry policy None for send and script mutations, reconciling uncertain outcomes explicitly. Send and ack are not transactional; replay can duplicate mail. Use one writer per workbook, including manual recovery. Do not increase concurrency to drain a backlog.
-
-## 7. Review-required and failure handling
-
-Validly parsed but unresolved alerts use the script's escaped review HTML. Missing extracted fields use a fixed internal message in the No branch:
-
-```html
-<h2>LicenseGuard — review required</h2>
-<p>The native alert could not be resolved automatically. Inspect the original alert in the automation mailbox and its flow run. No license change has been confirmed by this run.</p>
-```
-
-Include `workflow()?['run']?['name']` as a trusted run reference. Do not echo the full native body or unescaped extracted fields. Add Scope `Review_failure`, run after `Process_and_deliver` **failed or timed out**, to send the same review message and Terminate Failed. This covers invalid dates, connector errors and script failures. If failure followed a send, investigate possible delivery before retrying. Early failure messages are not workbook-deduplicated and resubmission may repeat them.
-
-Keep native flow failure notifications and owner review: a failed Outlook connection cannot reliably send its own failure email. Restrict mailbox, flow history and workbook access. Enable secure inputs/outputs for identity/evidence-bearing actions where available.
-
-## 8. Manual enrichment and recovery flow
-
-**Recovery only.** First correct extraction/connection problems or allow more ingestion time, then resubmit the original flow run. Retained audit keys suppress already-sent deltas; a prior review does not suppress later resolved evidence. Never replace event time with receipt time.
-
-If automatic retrieval still cannot resolve evidence, use an instant flow with Text inputs `AlertJson`, `RecordsJson`, `Coverage`. Put their dynamic-content tokens in Compose `Manual_alert`, `Manual_records`, `Manual_coverage` (do not assume generated input keys). Run the same script: `command=process`, `alertJson=outputs('Manual_alert')`, `recordsJson=outputs('Manual_records')`, `coverage=outputs('Manual_coverage')`, `finalAttempt=true`, `nowIso=utcNow()`, and reuse the delivery block.
-
-Pause Monitor and wait for active runs before manual recovery/editing. Supply authorized exports in a [supported format](input-contract.md), retaining all sequence parts in one batch. Use `complete` only for an independently reconciled export, otherwise `unknown`. Preserve source IDs/timestamps; missing states never become `[]`. See [troubleshooting](troubleshooting.md) for uncertain sends and pending `drain` recovery. Resume Monitor after recovery and reconcile the pause interval from native mail/audit records.
-
-No HTTP integration, Azure service or premium connector is required. Complete [schema compatibility](compatibility-checklist.md) and [tenant acceptance](validation.md) before relying on the flow. Local tests do not certify native email labels, live connector schemas or delivery.
+**Deployment completion gate:** fill the original-expression slots above, confirm the actual email and Defender `rawDataJson` shape, then complete the [tenant acceptance matrix](validation.md). The supplied text cannot establish those exact mappings. The [Microsoft Outlook connector](https://learn.microsoft.com/en-us/connectors/office365/), [Defender connector](https://learn.microsoft.com/en-us/connectors/cloudappsecurity/) and [Office Scripts flow integration](https://learn.microsoft.com/en-us/office/dev/scripts/develop/power-automate-integration) document service capabilities, but do not supply this tenant's tested expressions.

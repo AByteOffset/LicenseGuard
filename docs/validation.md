@@ -1,58 +1,32 @@
-# Validation and acceptance
+# Validation and evidence boundary
 
-## Locally verified
+## Previously observed production behavior
 
-On 2026-12-24, all **87 tests** passed with Node 24 and TypeScript 4.0.3. Coverage includes classification, service-plan direction, explicit/heuristic correlation, ambiguous transactions, compatible/conflicting fragments, missing/malformed evidence, UAL/Graph adapters, HTML escaping, canonical duplicate keys, legitimate later transactions, expiry, capacity limits, pending replay, acknowledgements, and simulated workbook failures. New cases cover mailbox identity validation, LicenseAssignmentDetail, complete/reordered/missing/conflicting additionalDetails sequences, delayed resolution and the documented extraction/filter expressions.
+The operator reports that the **original** Office Script and flow detected individual Microsoft 365 Business Premium assignment and removal, detected a Teams Premium assignment, and suppressed duplicate notifications. These observations were supplied for this refactoring request; this repository does not include production payloads or independent tenant access. Do not generalize them to every license SKU, service plan or audit format.
 
-Expression tests use a small local evaluator for the documented function subset and synthetic fixtures. They check syntax and intended mappings, not the Power Automate runtime, designer behavior or native email format. Complete the [schema compatibility checklist](compatibility-checklist.md) in a real tenant.
+GitHub Actions for the prior v0.2.0 repository commit `345a63c` [completed successfully](https://github.com/AByteOffset/LicenseGuard/actions/runs/51676677259). That result is historical; the refactoring branch needs its own CI run and tenant acceptance.
 
-The committed XLSX was visually reviewed on all three sheets and structurally verified using Python standard-library ZIP/XML inspection. Checks verify table names/headers, starter catalog content, and absence of formulas, macros and external workbook links. The template contains no live audit data. Generated artifacts are deterministic and checked for drift in CI.
+## Locally tested on this branch
 
-Type checks use a small local declaration for the Excel methods actually called. This checks signatures and TypeScript 4.0.3 syntax, **not** the complete Office Scripts host/linter or Microsoft service behavior. The workbook test double is not a real Excel session. HTML examples were generated from the actual renderer; Outlook client rendering requires tenant acceptance.
+`npm run check` tests the copied script through a workbook double and checks its TypeScript 4.0.3 syntax. The tests cover assignment, removal, replacement, disabled-plan modification, `LicenseAssignmentDetail` object/text forms, HTML escaping, unchanged and duplicate suppression, later independent changes, cross-representation suppression, sequence reconstruction, incomplete/ambiguous/malformed evidence, reservation timing and the 500-row cap. The source hash test guards against accidental edits to the supplied implementation. `python3 tools/verify_workbook.py` checks that the committed workbook has one blank sheet and no tables, formulas, macros or external links. These checks are synthetic, not an Office Scripts host or Power Automate run.
 
-Run locally:
+## Tenant acceptance before deployment
 
-```sh
-npm ci --ignore-scripts
-npm run check
-python tools/verify_workbook.py
-```
+Record restricted evidence for each case: run ID, alert/audit IDs, UTC time, observed payload shape, expected versus actual result, reviewer and disposition. Keep real values outside Git.
 
-Review `docs/security-review.md` for the release security assessment. A GitHub Actions definition is included, but no hosted CI result is claimed.
-
-## Tenant acceptance checklist
-
-Use authorized test accounts in a nonproduction tenant. Store real test evidence in your restricted internal system, not this repository. Record pass/fail, UTC time, run/alert/audit IDs, script commit, workbook version, observed payload shape, and reviewer for each case.
-
-| Case | Required observed outcome |
+| Case | Required observed result |
 | --- | --- |
-| Script editor | Generated script saves without compiler errors; parameter fields appear in Run script |
-| Workbook | Correct tables remain intact after process, drain, ack and cleanup |
-| Native mail intake | Policy email reaches automation mailbox; V3 fires once per received message; actual selectors yield target UPN, activity UTC time and actor object ID |
-| Standard activity query | Actor GUID parameter and observed response binding work; saturation causes review; no manual export is needed on the normal path |
-| Assignment | Correct target, recorded actor, SKU and assigned delta |
-| Removal | Explicit old SKU to empty array; removed delta |
-| Replacement | Old and new products visible in one replacement notice |
-| Service-plan-only | Disabled-to-enabled and enabled-to-disabled directions correct |
-| Related Update user | Details recovered from the related audit evidence, not only license signal |
-| Multiple records | Every explicitly linked transaction processed; unrelated records not attributed |
-| Delayed fragments | Incomplete result after the ingestion delay generates review; later resubmission with all parts resolves the change |
-| Sequence metadata | Actual id/seq/b/c semantics and payload match the supported profile; missing/conflicting parts cannot confirm a change |
-| LicenseAssignmentDetail | Actual property format is supported; partial assignment paths cannot falsely imply SKU removal |
-| Missing source | Review notice includes the alert ID; no invented actor or empty-state inference |
-| Malformed record | Valid siblings still processed; malformed item reported |
-| Identity mapping | Different actors/targets, self-change, multiple entities and app identity do not misattribute |
-| Ambiguity | Same actor/target and nearby independent transactions produce review without a strong link |
-| Duplicate replay | Replaying a retained sent transaction creates no additional queued delta |
-| Subsequent change | Independent later assignment/removal/replacement still notifies |
-| Send failure | Pending row remains; native operational failure is visible |
-| Ack failure | Pending may replay; possible prior delivery is reconciled before resend |
-| Capacity | Overflow stops processing visibly and original alert remains recoverable |
-| Concurrency | Exactly one writer; manual recovery cannot overlap automatic runs |
-| Retention | Expired sent rows removed on drain; pending preserved; versions/mail retention understood |
-| Policy gaps | Alert limits, missing operations, source delay and maintenance pauses reconciled |
-| Email | Outlook web/desktop layouts readable, IDs intact, hostile strings rendered as text |
-| DLP and access | Approved connectors usable; unauthorized user cannot access workbook/flow history |
-| Credential renewal | Connection rotation/owner absence recovered with documented procedure |
+| Native alert | `Change user license.` policy sends to the automation mailbox; V3 fires once per received test mail |
+| Field mapping | Affected UPN, performing actor object ID and activity timestamp are independently confirmed in the source; profile step does not swap actor and target |
+| Standard activity action | Connection works under least privilege; returned `rawDataJson` matches the original script contract |
+| Filter and Match Count | Matching successful records retain every fragment; unrelated, failed and out-of-window records are excluded; zero matches reach review |
+| Workbook | Original script saves/runs in Excel for the web, creates `RecentAlerts`, writes five values and caps at 500 rows |
+| Assignment and removal | Business Premium and another approved SKU report correct direction and actor |
+| Replacement and plan change | Correct before/after SKU and disabled-plan differences; verify partial `LicenseAssignmentDetail` semantics |
+| Fragmentation | Complete parts resolve; delayed/missing/conflicting parts generate review |
+| Duplicate and later event | Replay of one event returns empty; legitimate later change still notifies |
+| Delivery failure | History reservation and saved-HTML recovery are practiced; uncertain sends are reconciled |
+| Bulk and retention | Planned maintenance, alert limits and 500-row rollover are understood |
+| Security | Recipient, workbook and flow permissions, connector credentials, anti-spoofing and mail/audit retention are approved |
 
-Go-live requires an operational owner to accept the remaining coverage and delivery limitations. A binding failure must generate review and be corrected before automatic entitlement-delta monitoring is accepted. Manual enrichment is recovery only. Do not mark this checklist complete based only on local tests.
+The original verified Power Automate expressions for most mapping/filter/condition steps were not supplied. [Deployment](deployment.md) marks those gaps. Do not claim a complete copy-and-paste tenant flow until they are filled with the existing tested values and this matrix passes.

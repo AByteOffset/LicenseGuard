@@ -1,15 +1,7 @@
-# Product catalog maintenance
+# SKU catalog for `SKU_Catalog`
 
-The JSON/CSV files and workbook Catalog include five common commercial products verified against [Microsoft's product/SKU reference](https://learn.microsoft.com/en-us/entra/identity/users/licensing-service-plan-reference) on 2026-12-24. This is a curated starter subset, not a complete global SKU list or tenant inventory. Regional, no-Teams, education, government and legacy variants can have distinct GUIDs. Unknown products retain their GUID in notices.
+The original Office Script accepts a JSON object mapping lowercase Microsoft product SKU GUIDs to display names. [sku-catalog.json](sku-catalog.json) is a six-product starter map intended to be pasted into the Power Automate `SKU_Catalog` Compose action. It is not stored in the workbook and is not a tenant inventory. Unknown GUIDs appear unchanged in the email.
 
-`sku-catalog.json` is the development source. `npm run build` generates `sku-catalog.csv`. The deployed workbook's `Catalog` table is the runtime source; script code does not embed names. Its columns are `SkuId`, `ProductName`, `PartNumber`, `Source`, `VerifiedUtc`. Keep the first two names/order unchanged.
+The map includes Microsoft 365 Business Premium and Microsoft Teams Premium because those product families were reported as observed in the prior operational flow. Other entries are common commercial examples. Verify exact regional and variant GUIDs against [Microsoft's product and service-plan reference](https://learn.microsoft.com/en-us/entra/identity/users/licensing-service-plan-reference) before using a name in your tenant. Do not replace a product SKU GUID with a service-plan GUID.
 
-To update:
-
-1. Pause the writer and wait for active runs to finish. Back up the workbook.
-2. Use the current Microsoft reference (and its downloadable CSV where useful). Verify the exact SKU GUID, not just a marketing product name. Do not substitute service-plan GUIDs for product GUIDs.
-3. Add/update a single row per lowercase SKU GUID. Use plain text, no formulas or hyperlinks with executable content. Record the source URL and verification date. Do not remove unknown GUIDs from audit input.
-4. For a repository update, edit JSON, run `npm run check`, review the generated CSV and synchronize the template's Catalog. For production, paste the reviewed values into the existing Catalog table; never replace the operational workbook or History.
-5. Run a synthetic sample on a disposable workbook to verify readable names and escaping. Resume the single writer and document the catalog version.
-
-Duplicate GUID rows deliberately resolve to `Unknown SKU`, avoiding arbitrary name selection. Plan changes list service-plan GUIDs; look those up in the same reference as needed. Updating a product display name does not change a transaction's duplicate key. The workbook is not automatically refreshed from the internet.
+To maintain the map, add or update one lowercase GUID key and a plain-text name. Review the Microsoft reference, record the catalog change in the change record, and test a synthetic input on a disposable workbook. The original `safeText` function escapes product names before HTML output. Do not put credentials, employee data or tenant-specific notes in the catalog.

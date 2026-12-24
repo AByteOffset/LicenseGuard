@@ -1,90 +1,47 @@
 # LicenseGuard
 
-**Microsoft 365 license security monitoring with Defender for Cloud Apps, Power Automate, Excel Online (Business), and Office Scripts.**
+LicenseGuard is a detective identity security and license governance control for individual Microsoft 365 license changes. It combines a Microsoft Defender for Cloud Apps activity policy, native alert email, Power Automate, and one Excel Office Script. It reports an affected user, the audited actor, and assigned, removed or modified license entitlements. It never assigns, modifies or revokes a license.
 
-LicenseGuard compares audited entitlement snapshots, records the actor reported by the source, and produces actionable HTML security notifications. It detects assignments, removals, replacements, and disabled-service-plan changes when sufficient audit evidence is available. It never changes licenses.
+**Private refactoring draft (0.3.0).** This branch packages the operator-supplied production Office Script as the authority. It preserves `main(workbook, matched, catalog)`, its `rawDataJson` parsing, `RecentAlerts` duplicate history, HTML return value and review errors. The prior v0.2.0 implementation remains on `main`. No public release or open-source license is authorized.
 
-> **Private, unlicensed preparation release — 0.2.0.** Publication rights have not been confirmed. Do not publish this repository, enable public Pages, or add an open-source license yet. `private: true` prevents accidental npm publication; it does not control GitHub visibility.
+The operator reports that the original automation has detected individual Microsoft 365 Business Premium assignments and removals, Teams Premium assignments, and suppressed duplicate notices in production. Those are prior observations, not results reproduced by this repository. Local tests use only synthetic records and a workbook double; replacements, disabled-plan changes, fragment failures and other edge cases still need acceptance in a Microsoft 365 tenant. [Tenant validation](docs/validation.md) states the boundary.
 
-## What is ready, and what needs validation
-
-The processing core, generated paste-ready script, synthetic examples, workbook template, local regression suite, and deployment documentation are included. Local tests use a workbook API double, not Microsoft 365 services. No real tenant has been connected or changed, and the GitHub workflow has not run on a hosted repository. See the [release-readiness review](docs/release-readiness.md) for the private-import gate and remaining tenant checks.
-
-**The primary deployment is automated native-email monitoring.** A Defender policy for `Change user license.` sends native alerts to an automation mailbox. Outlook **When a new email arrives (V3)** extracts the affected UPN, activity timestamp and actor Entra object ID. After an ingestion delay, the standard Defender connector retrieves activities; matching successful records and the workbook SKU catalog reach the Office Script. Confirmed deltas generate HTML mail; unresolved evidence generates review-required mail. Manual enrichment is recovery only. See [deployment](docs/deployment.md), the [architecture review](docs/architecture-review.md), and the [schema compatibility checklist](docs/compatibility-checklist.md) for tenant-validation assumptions.
-
-This is a low-volume detective control, not a complete license inventory, transaction log, or exactly-once delivery system. The no-premium route has retrieval limits; manual audit enrichment is available when automated evidence resolution fails. There is no additional Azure resource, dedicated server, database, or runtime package dependency.
-
-## Architecture
+The existing repository's [GitHub Actions run for v0.2.0](https://github.com/AByteOffset/LicenseGuard/actions/runs/51676677259) completed successfully. That run does **not** validate this refactoring branch; check its own CI result before merge. The project remains private.
 
 ```mermaid
 flowchart LR
-    A[Microsoft 365 entitlement change] --> B[Underlying audit records]
-    B --> C[Defender activity policy]
-    C --> D[Native alert email to automation mailbox]
-    D --> E[Outlook new email V3: extract UPN, time, actor ID]
-    E --> F[Ingestion delay and standard activity retrieval]
-    F --> H[Correlate successful audit candidates]
-    H --> J[Office Script: reconstruct fragments and compare states]
-    I[Manual export: recovery only] -.-> J
-    K[Excel SKU catalog] --> J
-    J --> L[Excel pending history]
-    L --> M[Outlook HTML notification]
-    M -->|Action succeeds| N[Office Script acknowledgement]
-    E -->|Extraction failure| G[Review-required notification]
-    J -->|Unresolved evidence| G
+    A[Change user license activity] --> B[Defender activity policy]
+    B --> C[Native alert to automation mailbox]
+    C --> D[Outlook new-email V3, serial flow]
+    D --> E[Convert text, identify affected UPN and actor]
+    E --> F[Delay, retrieve Defender activities, filter successes]
+    F --> G[Compose SKU catalog]
+    G --> H[Original Office Script]
+    H --> I[RecentAlerts in blank workbook]
+    H -->|Nonempty HTML| J[Send security notice]
+    H -->|Review error| K[Send review-required notice]
 ```
 
-## Capabilities
-
-| Capability | Behavior |
-| --- | --- |
-| Change classification | Set differences between explicit old/new SKU snapshots; plan differences within retained SKUs |
-| Actor attribution | Uses the audit actor; preserves application identities and unknown actors |
-| Correlation | Explicit record IDs or audit correlation ID first; actor + target + ±10 minutes only as labeled heuristic |
-| Fragment handling | Reassembles complete additionalDetails sequences and compatible snapshots; conflicts/missing parts require review |
-| LicenseAssignmentDetail | Supplements plan lists; partial detail alone never establishes complete SKU membership |
-| Duplicate suppression | Canonical transaction/event + actor + target + delta; independent of Defender alert grouping keys |
-| Delivery recovery | Persist pending, send, acknowledge; replay pending after failure |
-| Resource bounds | 100 input records, 250,000 input characters, 100 pending / 1,000 history rows, 750,000 serialized history characters |
-| Retention | Seven days for sent rows, cleaned during process/drain; pending is never silently evicted |
-| Product names | Editable, sourced starter catalog; unknown identifiers remain visible |
-| Escaping | All dynamic HTML text escaped; no untrusted links, remote images, or raw HTML insertion |
+Use a dedicated [blank workbook](workbook/LicenseGuard.xlsx); the script creates `RecentAlerts` automatically and retains at most 500 history rows. It reserves a duplicate key **before** email delivery. If sending fails, recover the saved HTML from that run or deliberately remove its matching history row before resubmitting. There is no acknowledgement queue or exactly-once delivery promise. Source auditing, Defender policy limits, ingestion delays and incomplete license details can leave coverage gaps.
 
 ## Deploy
 
-1. Review [research and compatibility findings](docs/research.md), [security](SECURITY.md), and [known limits](docs/limitations.md).
-2. Upload [LicenseGuard.xlsx](workbook/LicenseGuard.xlsx) to a restricted OneDrive for Business or SharePoint library supported by Excel Online (Business).
-3. In Excel on the web, open **Automate → New Script** and paste all of [LicenseGuard.ts](office-scripts/LicenseGuard.ts). Save as `LicenseGuard`.
-4. Follow [Power Automate deployment](docs/deployment.md) and [Defender policy setup](docs/defender-policy.md).
-5. Complete the [tenant acceptance checklist](docs/validation.md), including all four change types, before relying on enriched notifications.
-6. Assign an operational owner for [recovery](docs/troubleshooting.md) and [bulk-change maintenance](docs/maintenance.md).
+1. Review [security](SECURITY.md), [limitations](docs/limitations.md) and the [audit input contract](docs/input-contract.md).
+2. Configure the [Defender activity policy](docs/defender-policy.md) and an automation mailbox receiving native alerts.
+3. Upload [LicenseGuard.xlsx](workbook/LicenseGuard.xlsx) to a restricted OneDrive for Business or SharePoint location. Paste the complete [Office Script](office-scripts/LicenseGuard.ts) into Excel for the web → **Automate → New Script**.
+4. Use the [Power Automate deployment guide](docs/deployment.md). The supplied original source contains two verified Run script expressions. The original expressions for email/profile extraction, audit filtering and result checks were not included; those slots are explicitly marked for the operator's verified values. Do not treat the guide as a fully copy-and-paste flow until those are supplied and tested.
+5. Paste the [SKU catalog](catalog/sku-catalog.json) into the `SKU_Catalog` Compose action, then run [synthetic samples](samples/README.md) on a disposable workbook and complete [tenant acceptance](docs/validation.md).
 
-Do not replace your operational workbook with a fresh template during upgrades: the history is the duplicate-suppression and delivery-recovery state.
+The catalog is a small, maintained product map, not a tenant inventory. Unknown SKU GUIDs remain visible. [HTML examples](templates/README.md) are exact sample output from the original processor.
 
-## Local development
+## Local checks
 
-Requires Node.js 22.18+ (CI uses 24), npm, and Python 3 for workbook validation. No tenant credentials are needed.
+Requires Node.js 22.18+, npm and Python 3. No Microsoft 365 credentials are required.
 
 ```sh
 npm ci --ignore-scripts
 npm run check
-python tools/verify_workbook.py
+python3 tools/verify_workbook.py
 ```
 
-`npm run build` assembles the self-contained script from `src/core.ts` and `src/adapter.ts`, and regenerates synthetic samples, HTML examples, and catalog CSV. TypeScript 4.0.3 checks compatibility against the minimal Excel API contract in `tests/excel-api.d.ts`; this does not replace the Office Scripts editor's checks. See [validation](docs/validation.md).
-
-## Repository map
-
-| Path | Purpose |
-| --- | --- |
-| `src/` | Pure processor and workbook adapter |
-| `office-scripts/LicenseGuard.ts` | Generated, self-contained administrator script |
-| `workbook/LicenseGuard.xlsx` | Reusable three-sheet template with `Catalog` and `History` tables |
-| `catalog/` | Maintainable product identifiers and provenance |
-| `templates/` | Actual rendered synthetic HTML notification examples |
-| `samples/` | Synthetic normalized, UAL, Graph, malformed, and fragmented examples |
-| `tests/` | Core, adapter, and fixture regressions |
-| `docs/` | Deployment, operation, research, and acceptance guides |
-| `.github/workflows/ci.yml` | Tests, type check, generated-file drift and workbook validation |
-
-See [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md), and [PUBLICATION.md](PUBLICATION.md). Microsoft product names and SKU identifiers identify Microsoft products; LicenseGuard is not a Microsoft product or endorsement.
+The checks run synthetic regressions against the copied source, type-check it with TypeScript 4.0.3 and verify the blank XLSX structure. They do not certify the Office Scripts editor or Power Automate connector behavior. See [contributing](CONTRIBUTING.md), [change history](CHANGELOG.md), [recovery](docs/troubleshooting.md), [bulk-change maintenance](docs/maintenance.md) and [publication controls](PUBLICATION.md).

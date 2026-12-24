@@ -1,11 +1,5 @@
 # Synthetic audit examples
 
-All identities, transaction IDs and event records here are synthetic. Microsoft SKU GUIDs are public product identifiers. The invented service-plan GUID is used only for testing set differences. None of these files is a live tenant export or a guarantee of the exact payload your connector emits.
+Each JSON file has `synthetic: true`, a `matched` array in the original Defender `{rawDataJson: Raw}` shape, a `catalog` object, and an `expected` label for the reader. Pass **only** `JSON.stringify(matched)` and `JSON.stringify(catalog)` to the two string script parameters. Run each case on a disposable blank workbook so duplicate history from an earlier case cannot suppress it.
 
-Each scenario file except `defender-alert.json` contains `alert`, `records`, `coverage`, and `expectedKinds`. Supply only `JSON.stringify(alert)` and `JSON.stringify(records)` to the corresponding script parameters. `coverage=complete` means the synthetic fixture is intentionally complete; do not copy that assurance into an unverified live query.
-
-`fragmented.json` separates old and new snapshots across compatible records. `multiple.json` uses explicit event links to two transactions. `ambiguous.json` intentionally omits a transaction link. `ual-wrapper.json` and `graph.json` demonstrate supported adapters. `html-injection.json` is a harmless test string that must be escaped in output. `missing.json` and `malformed.json` exercise review behavior.
-
-Regenerate with `npm run build`. Independent unit tests assert classification and failure semantics; fixture tests also guard the packaged examples.
-
-`mailbox-assignment.json` uses an actor GUID and affected-user UPN. `license-assignment-detail.json` supplements SKU membership with disabled-plan detail. `additional-details-sequence.json` contains out-of-order sequenced payloads with id/seq/b/c metadata. `native-alert-email.txt` illustrates exact-once extraction markers only; it is not a captured or guaranteed native Defender email template. Validate your real selectors using the compatibility checklist.
+The assignment, removal, replacement, modification and fragmented cases produce HTML. `unchanged.json` returns an empty string. `incomplete.json` throws a `Review:` error. The samples are constructed teaching data, not redacted production exports or a claim that all live Defender payloads have this shape. See [input contract](../docs/input-contract.md).

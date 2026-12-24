@@ -1,16 +1,11 @@
 # Known limitations
 
-- **No complete audit coverage guarantee.** Policy filters, alert caps, connector ingestion, source auditing, unsupported operations, group licensing and service provisioning all affect visibility.
-- **Tenant-specific selectors.** The primary path is automatic native-email processing. Verify actual email labels, actor GUID, affected UPN, event time and connector record shape once. Unsupported/ambiguous inputs route to review; manual exports are recovery only. The standard actor query is not fully paginated through the documented action.
-- **No exactly-once delivery.** Mail acceptance and Excel acknowledgement are separate. Pending replay, service retries, history expiry/reset and unstable source identities can duplicate notifications.
-- **Low throughput.** Serialized processing and the default five-minute ingestion delay can create queues. This workbook is unsuitable for bulk jobs or sustained high-volume monitoring. Five minutes is not an ingestion SLA.
-- **No transaction or distributed lock in Excel.** One writer is required. A partially completed script can leave partial state; corrupt rows fail visibly and require recovery.
-- **Bounded state, bounded duplicate window.** Row count and aggregate character budgets may be reached before seven days. Pending entries are not auto-evicted. Cleanup needs process/drain execution; platform version/mail retention is separate.
-- **Supported payloads only.** Complete SKU snapshots are strongest. LicenseAssignmentDetail can be partial and does not establish membership by absence. Supported additionalDetails sequences require complete identity/count/order metadata; arbitrary byte fragments, non-JSON license descriptions, AssignedPlans provisioning fields and multi-target Graph records require review or a tested extension.
-- **No snapshot cache across calls.** Accumulate related fragments during retrieval and pass them in one processing batch. The workbook retains notifications, not raw source fragments.
-- **Conservative classification.** Conflicting snapshots in the same transaction are not flattened. Unchanged snapshots and missing actor/plan evidence produce review. Unknown SKU GUIDs remain visible; the five-product catalog is a starter subset, not all Microsoft SKUs.
-- **Source identity semantics matter.** No directory lookup resolves UPNs to GUIDs. Reused correlation IDs need a distinct transaction binding or record-ID fallback. Catalog name updates do not change duplicate keys.
-- **Actor is not always human.** Application/delegated/group-driven events may not identify an individual administrator. The software must not manufacture attribution.
-- **Host validation outstanding.** Local TypeScript checks use a minimal API declaration and tests use a workbook double. Live editor acceptance, connector response mapping, locking, DLP, HTML rendering in Outlook, service limits and delivery require tenant validation.
-- **Commercial-cloud starting point.** Verify sovereign-cloud restrictions, Office Scripts availability and current licensing in your environment. No sovereign-cloud support is asserted.
-- **Private and unlicensed.** Community-oriented packaging is not publication approval or a grant of open-source rights.
+- **Bounded duplicate history:** `RecentAlerts` holds at most 500 rows. The oldest entry is dropped at capacity; there is no time-based expiry or durable audit archive.
+- **Reservation before delivery:** the script stores a key before returning HTML. If email sending fails, a rerun may be suppressed. Follow the [recovery procedure](troubleshooting.md).
+- **Delayed and incomplete evidence:** the Defender activity query can lag native mail. The script requires a nonempty, unambiguous matched set and all sequence parts in one call.
+- **Partial license details:** the first `AssignedLicense` property wins over `LicenseAssignmentDetail`; the script does not merge both. `LicenseAssignmentDetail` can represent only part of a user's entitlement state. Validate meaning before interpreting omissions as removals.
+- **Exact source shape:** `rawDataJson`, operation/result text, property names and `additionalDetails` encoding must match the [input contract](input-contract.md). Other schemas need review, not guessed parsing.
+- **One writer:** a simultaneous flow run or manual workbook edit can race the history check. Trigger concurrency must remain one and maintenance must pause the writer.
+- **Bulk changes:** alert limits, mailbox volume and 500-row history make planned bulk licensing a separate [maintenance procedure](maintenance.md).
+- **No complete coverage or exactly-once delivery:** policy filters, alert caps, source auditing, connector authentication, retries and mailbox delivery can fail. An audited actor can be a service identity or delegated action; the notification is evidence, not proof of a person at a keyboard.
+- **Tenant verification outstanding:** local tests use synthetic events and a workbook double. The original operator reports certain production cases, but this branch has not been run in a tenant.
