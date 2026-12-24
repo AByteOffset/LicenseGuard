@@ -8,7 +8,7 @@ LicenseGuard compares audited entitlement snapshots, records the actor reported 
 
 ## What is ready, and what needs validation
 
-The processing core, generated paste-ready script, synthetic examples, workbook template, local regression suite, and deployment documentation are included. Local tests use a workbook API double, not Microsoft 365 services. No real tenant has been connected or changed, and the GitHub workflow has not run on a hosted repository.
+The processing core, generated paste-ready script, synthetic examples, workbook template, local regression suite, and deployment documentation are included. Local tests use a workbook API double, not Microsoft 365 services. No real tenant has been connected or changed, and the GitHub workflow has not run on a hosted repository. See the [release-readiness review](docs/release-readiness.md) for the private-import gate and remaining tenant checks.
 
 **The primary deployment is automated native-email monitoring.** A Defender policy for `Change user license.` sends native alerts to an automation mailbox. Outlook **When a new email arrives (V3)** extracts the affected UPN, activity timestamp and actor Entra object ID. After an ingestion delay, the standard Defender connector retrieves activities; matching successful records and the workbook SKU catalog reach the Office Script. Confirmed deltas generate HTML mail; unresolved evidence generates review-required mail. Manual enrichment is recovery only. See [deployment](docs/deployment.md), the [architecture review](docs/architecture-review.md), and the [schema compatibility checklist](docs/compatibility-checklist.md) for tenant-validation assumptions.
 
