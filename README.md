@@ -5,6 +5,12 @@
 
 **Microsoft 365 license change monitoring and governance — built to leverage your existing Microsoft security and automation capabilities without additional software costs, provided licensing prerequisites are met.**
 
+[Quick Start](docs/QUICK_START.md) ·
+[Deployment Guide](docs/deployment.md) ·
+[Architecture](docs/architecture.md) ·
+[Example Notification](#example-notification) ·
+[Releases](https://github.com/AByteOffset/LicenseGuard/releases)
+
 LicenseGuard is a detective identity security and license governance control for individual Microsoft 365 license changes. It combines a Microsoft Defender for Cloud Apps activity policy, native alert email, Power Automate, and one Excel Office Script.
 
 It reports an affected user, the audited actor, and assigned, removed or modified license entitlements. It never assigns, modifies or revokes a license.
@@ -44,12 +50,12 @@ LicenseGuard is an independent community project licensed under [MIT](LICENSE). 
 
 ### Production observations
 
-The original automation has been reported to successfully detect:
+During the original production deployment, the project author observed:
 
 - Individual Microsoft 365 Business Premium license assignments.
 - Individual Microsoft 365 Business Premium license removals.
 - Microsoft Teams Premium license assignments.
-- Duplicate notification suppression.
+- Successful suppression of duplicate license change notifications.
 
 These are prior production observations reported by the project operator, not results independently reproduced by this repository.
 
