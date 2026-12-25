@@ -1,14 +1,68 @@
+
 # LicenseGuard
 
-[![Validate LicenseGuard](https://github.com/AByteOffset/LicenseGuard/actions/workflows/ci.yml/badge.svg)](https://github.com/AByteOffset/LicenseGuard/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Validate LicenseGuard](https://github.com/AByteOffset/LicenseGuard/actions/workflows/ci.yml/badge.svg)](https://github.com/AByteOffset/LicenseGuard/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ![Open Source](https://img.shields.io/badge/Open%20Source-Community%20Driven-brightgreen) ![Power Automate](https://img.shields.io/badge/Power%20Automate-Standard%20Connectors-0066FF)
 
-LicenseGuard is a detective identity security and license governance control for individual Microsoft 365 license changes. It combines a Microsoft Defender for Cloud Apps activity policy, native alert email, Power Automate, and one Excel Office Script. It reports an affected user, the audited actor, and assigned, removed or modified license entitlements. It never assigns, modifies or revokes a license.
+**Microsoft 365 license change monitoring and governance — built to leverage your existing Microsoft security and automation capabilities without additional software costs, provided licensing prerequisites are met.**
 
-**Community preview — v0.4.0.** This release packages the original Office Script with its `main(workbook, matched, catalog)` interface, `rawDataJson` parsing, `RecentAlerts` duplicate history, HTML return value and review errors. Licensed under [MIT](LICENSE). LicenseGuard is an independent community project, not a Microsoft product.
+LicenseGuard is a detective identity security and license governance control for individual Microsoft 365 license changes. It combines a Microsoft Defender for Cloud Apps activity policy, native alert email, Power Automate, and one Excel Office Script.
 
-The operator reports that the original automation has detected individual Microsoft 365 Business Premium assignments and removals, Teams Premium assignments, and suppressed duplicate notices in production. Those are prior observations, not results reproduced by this repository. Local tests use only synthetic records and a workbook double; replacements, disabled-plan changes, fragment failures and other edge cases still need acceptance in a Microsoft 365 tenant. [Tenant validation](docs/validation.md) states the boundary.
+It reports an affected user, the audited actor, and assigned, removed or modified license entitlements. It never assigns, modifies or revokes a license.
 
-The original-processor branch passed both push and pull-request CI with 21 synthetic regression tests. CI does not certify the live Microsoft 365 deployment. Use the status badge above to check the latest validation on `main`.
+## Why LicenseGuard?
+
+LicenseGuard was created to help organizations of all sizes, IT administrators, and security teams implement Microsoft 365 license change monitoring without investing in additional third-party monitoring platforms, premium Power Automate connectors, or dedicated custom infrastructure.
+
+The objective is to make license change monitoring accessible, practical, and cost-effective by leveraging existing Microsoft 365 security and automation capabilities.
+
+### Key benefits
+
+- **Free and open source** — Licensed under MIT, with no LicenseGuard subscription or licensing fees.
+- **No premium Power Automate connectors** — The documented workflow uses standard connectors.
+- **No dedicated infrastructure** — No additional servers, virtual machines, external databases, or Azure Functions.
+- **No third-party monitoring platforms** — Leverages existing Microsoft security and automation services.
+- **Actionable notifications** — Transforms license change activity into structured, human-readable security notifications.
+- **Organizational data control** — Processing and automation remain within the organization's Microsoft 365 environment.
+- **Community-ready deployment** — Step-by-step documentation, reusable components, and synthetic test samples.
+- **Non-invasive monitoring** — Detects and reports license changes without modifying user licenses.
+
+### Licensing and prerequisites
+
+LicenseGuard itself is free and open source. Organizations must already have the appropriate Microsoft licenses, permissions, and services required to run the documented workflow, including Microsoft Defender for Cloud Apps, Power Automate, Excel Office Scripts, and associated Microsoft 365 services.
+
+Organizations that meet these prerequisites can deploy LicenseGuard without purchasing additional software or premium Power Automate connectors for the documented implementation.
+
+**Before deploying:** Review the [prerequisites and Quick Start Guide](docs/QUICK_START.md) to confirm that your existing Microsoft licensing and environment support the required capabilities.
+
+## Release status and validation
+
+**Community preview — v0.4.0.**
+
+This release packages the original Office Script with its `main(workbook, matched, catalog)` interface, `rawDataJson` parsing, `RecentAlerts` duplicate history, HTML return value and review errors.
+
+LicenseGuard is an independent community project licensed under [MIT](LICENSE). It is not a Microsoft product.
+
+### Production observations
+
+The original automation has been reported to successfully detect:
+
+- Individual Microsoft 365 Business Premium license assignments.
+- Individual Microsoft 365 Business Premium license removals.
+- Microsoft Teams Premium license assignments.
+- Duplicate notification suppression.
+
+These are prior production observations reported by the project operator, not results independently reproduced by this repository.
+
+### Automated validation
+
+The original-processor branch passed both push and pull-request CI with 21 synthetic regression tests. Local tests use only synthetic records and a workbook double.
+
+CI does not certify the live Microsoft 365 deployment. Use the status badge above to check the latest validation on `main`.
+
+Replacements, disabled-plan changes, fragment failures, and other edge cases still require acceptance testing in a Microsoft 365 tenant.
+
+See [Tenant validation](docs/validation.md) for the complete validation scope, acceptance criteria, and known boundaries.
+
 
 ## Architecture overview
 
