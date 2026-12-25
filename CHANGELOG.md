@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — documentation and notification presentation
+## 0.4.0 — community deployment & documentation update (2026-12-24)
 
 - Added hands-on troubleshooting, bulk maintenance, workbook-history reference, copy-paste synthetic test walkthrough, architecture and security checklists, and a clearer documentation index. Documented the expanded 620-product catalog and corrected one invisible trailing whitespace character in a Teams Shared Devices for Faculty GUID using Microsoft's product reference; no product entries removed or processor logic changed.
 

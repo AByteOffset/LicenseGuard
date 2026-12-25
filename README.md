@@ -4,7 +4,7 @@
 
 LicenseGuard is a detective identity security and license governance control for individual Microsoft 365 license changes. It combines a Microsoft Defender for Cloud Apps activity policy, native alert email, Power Automate, and one Excel Office Script. It reports an affected user, the audited actor, and assigned, removed or modified license entitlements. It never assigns, modifies or revokes a license.
 
-**Community preview — v0.3.0.** This release packages the original Office Script with its `main(workbook, matched, catalog)` interface, `rawDataJson` parsing, `RecentAlerts` duplicate history, HTML return value and review errors. Licensed under [MIT](LICENSE). LicenseGuard is an independent community project, not a Microsoft product.
+**Community preview — v0.4.0.** This release packages the original Office Script with its `main(workbook, matched, catalog)` interface, `rawDataJson` parsing, `RecentAlerts` duplicate history, HTML return value and review errors. Licensed under [MIT](LICENSE). LicenseGuard is an independent community project, not a Microsoft product.
 
 The operator reports that the original automation has detected individual Microsoft 365 Business Premium assignments and removals, Teams Premium assignments, and suppressed duplicate notices in production. Those are prior observations, not results reproduced by this repository. Local tests use only synthetic records and a workbook double; replacements, disabled-plan changes, fragment failures and other edge cases still need acceptance in a Microsoft 365 tenant. [Tenant validation](docs/validation.md) states the boundary.
 
