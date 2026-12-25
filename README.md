@@ -10,19 +10,17 @@ The operator reports that the original automation has detected individual Micros
 
 The original-processor branch passed both push and pull-request CI with 21 synthetic regression tests. CI does not certify the live Microsoft 365 deployment. Use the status badge above to check the latest validation on `main`.
 
-```mermaid
-flowchart LR
-    A[Change user license activity] --> B[Defender activity policy]
-    B --> C[Native alert to automation mailbox]
-    C --> D[Outlook new-email V3, serial flow]
-    D --> E[Convert text, identify affected UPN and actor]
-    E --> F[Delay, retrieve Defender activities, filter successes]
-    F --> G[Compose SKU catalog]
-    G --> H[Original Office Script]
-    H --> I[RecentAlerts in blank workbook]
-    H -->|Nonempty HTML| J[Send security notice]
-    H -->|Review error| K[Send review-required notice]
-```
+## Architecture overview
+
+<p align="center">
+  <img src="docs/diagrams/licenseguard-architecture.svg" alt="LicenseGuard security monitoring and license governance architecture" width="500">
+</p>
+
+<p align="center">
+  <em>LicenseGuard — Security event detection, identity enrichment, audit correlation, license intelligence, and notification handling.</em>
+</p>
+
+For the detailed processing workflow, see [How LicenseGuard works](docs/architecture.md).
 
 Use a dedicated [blank workbook](workbook/LicenseGuard.xlsx); the script creates `RecentAlerts` automatically and retains at most 500 history rows. It reserves a duplicate key **before** email delivery. If sending fails, recover the saved HTML from that run or deliberately remove its matching history row before resubmitting. There is no acknowledgement queue or exactly-once delivery promise. Source auditing, Defender policy limits, ingestion delays and incomplete license details can leave coverage gaps.
 
